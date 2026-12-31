@@ -54,6 +54,9 @@ export function FreeWalkControls({ input }: { input: WalkInput }) {
       if (direction < 0) return;
       event.preventDefault();
       if (event.repeat) return;
+      // After a click on a mode or playback button, steering returns
+      // keyboard control to the aisle so Space can open a nearby caption.
+      if (target instanceof HTMLButtonElement && target.closest('.museum-visit')) target.blur();
       input.press(key, direction);
       refresh();
     };
@@ -102,6 +105,6 @@ export function FreeWalkControls({ input }: { input: WalkInput }) {
   return <div className="museum-walk-keys" role="group" aria-label="Free walk controls">
     <span>Move</span>{key(0)}{key(1)}
     <span>Turn</span>{key(2)}{key(3)}
-    <small className="museum-sr">Use the arrow keys or W, A, S, D. Escape returns to the selected work.</small>
+    <small className="museum-sr">Use the arrow keys or W, A, S, D. Space toggles a nearby caption. Escape closes it or returns to the selected work.</small>
   </div>;
 }

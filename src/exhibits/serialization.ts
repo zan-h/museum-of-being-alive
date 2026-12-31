@@ -65,6 +65,9 @@ export function parseExhibitJson(rawText: string): ExhibitManifest {
     throw new Error('Invalid .exhibit.json: missing artifacts array.');
   }
   // The legacy lab only handles a single image and the original 3D treatments.
+  if (parsed.cover || parsed.soundtrack?.length || parsed.artifacts.length > 16) {
+    throw new Error('Open this room in /create to preserve the cover, soundtrack and all exhibits.');
+  }
   if (parsed.schemaVersion === '1.1' || parsed.schemaVersion === '1.2' || parsed.artifacts.some(work =>
     isClip(work?.mediumId) || isSculpture(work?.mediumId) || work?.parallax || work?.installation ||
     (work?.source && typeof work.source === 'object' && ('clip' in work.source || 'additionalPhotos' in work.source))
@@ -167,7 +170,7 @@ export function buildExhibitShareUrl(exhibit: ExhibitManifest): {
   url: string;
   strippedCustomPhotos: boolean;
 } {
-  let strippedCustomPhotos = false;
+  let strippedCustomPhotos = Boolean(exhibit.cover || exhibit.soundtrack?.length);
   const fallbackPlates: ProceduralPlateId[] = [
     'alpine-dawn',
     'kyoto-rain',
@@ -179,6 +182,8 @@ export function buildExhibitShareUrl(exhibit: ExhibitManifest): {
 
   const compact: ExhibitManifest = {
     ...exhibit,
+    cover: undefined,
+    soundtrack: undefined,
     artifacts: exhibit.artifacts.map((art, i) => {
       if (art.source.kind === 'dataUrl') {
         strippedCustomPhotos = true;

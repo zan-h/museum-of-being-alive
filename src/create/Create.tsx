@@ -12,6 +12,7 @@ import { numberLabel } from '../visit/paging';
 import Visit from '../visit/Visit';
 import { blank, buildRoom, effects, openRoom, promptFor, type Draft } from './room';
 import Soundtracks from './Soundtracks';
+import CoverPicker from './CoverPicker';
 import { usePublishing } from './Publishing';
 import { Reorder } from './Reorder';
 import { PhotoStrip } from './PhotoStrip';
@@ -84,6 +85,7 @@ function ClipStudy({ photo, treatment, title, spatial, fallback, installation, p
 export default function Create() {
   const [title, setTitle] = useState('');
   const [previous, setPrevious] = useState<ExhibitManifest>();
+  const [cover, setCover] = useState<ExhibitManifest['cover']>();
   const [soundtrack, setSoundtrack] = useState<ExhibitManifest['soundtrack']>();
   const [works, setWorks] = useState<Draft[]>([blank()]);
   const [index, setIndex] = useState(0);
@@ -109,12 +111,12 @@ export default function Create() {
   const installation = ALL_INSTALLATIONS.find(item => item.id === (current.installation ?? 'cinema'))!;
   const parallax = PARALLAX.find(item => item.id === (current.parallax ?? 'classic'))!;
   const relief = (current.photo?.clip ? installation.id : current.treatment) === 'depth-parallax';
-  const draft = useMemo(() => ({ title, works, previous, index, photoIndex, soundtrack }),
-    [title, works, previous, index, photoIndex, soundtrack]);
+  const draft = useMemo(() => ({ title, works, previous, index, photoIndex, soundtrack, cover }),
+    [title, works, previous, index, photoIndex, soundtrack, cover]);
   const autosave = useDraftStore(draft, applyDraft);
   const hasClips = works.some(work => work.photo?.clip);
-  const room = useMemo(() => works.every(work => work.photo) ? buildRoom(title, works, previous, soundtrack) : null,
-    [title, works, previous, soundtrack]);
+  const room = useMemo(() => works.every(work => work.photo) ? buildRoom(title, works, previous, soundtrack, cover) : null,
+    [title, works, previous, soundtrack, cover]);
 
   const publishing = usePublishing(room, !busy && autosave.status === 'saved');
 
@@ -150,6 +152,7 @@ export default function Create() {
     publishing.reset();
     setPrevious(value.previous);
     setSoundtrack(value.soundtrack);
+    setCover(value.cover);
     setTitle(value.title);
     setWorks(value.works);
     select(value.index, value.photoIndex);
@@ -171,7 +174,7 @@ export default function Create() {
         applyDraft(parseDraft(data));
       } else {
         const loaded = openRoom(data);
-        applyDraft({ previous: loaded.original, title: loaded.original.title, works: loaded.works, soundtrack: loaded.soundtrack, index: 0 });
+        applyDraft({ previous: loaded.original, title: loaded.original.title, works: loaded.works, soundtrack: loaded.soundtrack, cover: loaded.cover, index: 0 });
       }
       setSaved(true);
       setNotice('Opened ' + file.name + '.');
@@ -262,7 +265,7 @@ export default function Create() {
   }
 
   async function copy() {
-    const prompt = promptFor(title, works, soundtrack);
+    const prompt = promptFor(title, works, soundtrack, cover);
     try {
       await navigator.clipboard.writeText(prompt);
       setNotice('Prompt copied. Attach the media files separately when you paste it.');
@@ -294,9 +297,16 @@ export default function Create() {
           <button type="button" onClick={copy} disabled={busy}><Copy /> Copy prompt</button>
         </header>
         <div className="make-title">
-          <label htmlFor="room-title">Room name</label>
-          <input id="room-title" maxLength={60} placeholder="Name your room" value={title}
-            onChange={event => { setTitle(event.target.value); setSaved(false); select(index, photoIndex); }} />
+          <div>
+            <label htmlFor="room-title">Room name</label>
+            <input id="room-title" maxLength={60} placeholder="Name your room" value={title}
+              onChange={event => { setTitle(event.target.value); setSaved(false); select(index, photoIndex); }} />
+          </div>
+          <CoverPicker cover={cover} title={title} disabled={busy} onBusyChange={setBusy} onChange={value => {
+            setCover(value);
+            setSaved(false);
+            select(index, photoIndex);
+          }} />
         </div>
         <div className="make-order">
           <div ref={tabs} role="group" aria-label="Your exhibits">

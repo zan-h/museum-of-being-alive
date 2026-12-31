@@ -1079,7 +1079,9 @@ export const HallwayStage = forwardRef<HallwayStageHandle, HallwayStageProps>(fu
           const dz = bay.z - nav.currentZ;
           distance = Math.hypot(dx, dz);
           const facing = -(dx * Math.sin(nav.currentYaw) + dz * Math.cos(nav.currentYaw)) / distance;
-          if (distance > 8.8 || facing < visible) continue;
+          // Require a nearby, visible work. Keep a small margin on exit
+          // so a caption stays stable while the visitor is on the threshold.
+          if (distance > (lastReportedIdx === i ? 6.85 : 6.55) || facing < visible) continue;
           distance *= 1 + (1 - facing) * 2;
         }
         if (distance < nearestDist) {

@@ -2,7 +2,7 @@ import { storeName, openDatabase, saveDisplay, notifyDisplay } from '../exhibits
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { validateSoundtrack, type RoomTrack } from '../exhibits/audio';
 import { clipBytes, MAX_ROOM_CLIP_BYTES } from '../exhibits/clips';
-import { importedTreatment, parseGalleryEntry, validateDisplay, validateMedia } from '../exhibits/parse';
+import { importedTreatment, parseGalleryEntry, validateCover, validateDisplay, validateMedia } from '../exhibits/parse';
 import { PRESET_EXHIBITS } from '../exhibits/presets';
 import { MAX_WORKS, isClip, type ExhibitManifest } from '../exhibits/types';
 import { buildRoom, effects, type Draft } from './room';
@@ -14,6 +14,7 @@ export interface RoomDraft {
   photoIndex?: number;
   previous?: ExhibitManifest;
   soundtrack?: RoomTrack[];
+  cover?: ExhibitManifest['cover'];
 }
 
 const format = 'museum-draft';
@@ -33,6 +34,7 @@ export function parseDraft(input: unknown): RoomDraft {
   }
 
   validateSoundtrack(data.soundtrack);
+  validateCover(data.cover);
   let bytes = 0;
   const works = data.works.map((work: Draft, i) => {
     const treatment = importedTreatment(work?.treatment);
@@ -69,9 +71,9 @@ export function parseDraft(input: unknown): RoomDraft {
     const sample = PRESET_EXHIBITS[0].artifacts[0];
     const artifacts = works.map(({ original }, i) => ({ ...sample, ...original, id: String(i) }));
     const room = parseGalleryEntry({ ...data.previous, artifacts }, new Set());
-    previous = { ...room, artifacts: [], soundtrack: undefined };
+    previous = { ...room, artifacts: [], soundtrack: undefined, cover: undefined };
   }
-  return { title: data.title, index: data.index, photoIndex, works, previous, soundtrack: data.soundtrack };
+  return { title: data.title, index: data.index, photoIndex, works, previous, soundtrack: data.soundtrack, cover: data.cover };
 }
 
 export function downloadDraft(draft: RoomDraft) {
@@ -105,6 +107,7 @@ function read(db: IDBDatabase): Promise<{ revision: number; displayReady?: boole
     const store = tx.objectStore(storeName);
     const header = store.get('room');
     const audio = store.get('soundtrack');
+    const cover = store.get('cover');
     const media = Array.from({ length: maxWorks }, (_, i) => store.get(i));
     tx.onabort = () => reject(tx.error);
     tx.oncomplete = () => {
@@ -112,7 +115,7 @@ function read(db: IDBDatabase): Promise<{ revision: number; displayReady?: boole
         const record = header.result;
         if (!record) return resolve(undefined);
         const works = record.works.map((work: Draft, i: number) => ({ ...work, photo: media[i].result }));
-        resolve({ revision: record.revision, displayReady: record.displayReady, draft: parseDraft({ ...record, works, soundtrack: audio.result }) });
+        resolve({ revision: record.revision, displayReady: record.displayReady, draft: parseDraft({ ...record, works, soundtrack: audio.result, cover: cover.result }) });
       } catch (error) {
         reject(error);
       }
@@ -122,7 +125,7 @@ function read(db: IDBDatabase): Promise<{ revision: number; displayReady?: boole
 
 function display(draft: RoomDraft) {
   return draft.title.trim() && draft.works.every(work => work.photo)
-    ? buildRoom(draft.title, draft.works, draft.previous, draft.soundtrack) : undefined;
+    ? buildRoom(draft.title, draft.works, draft.previous, draft.soundtrack, draft.cover) : undefined;
 }
 
 function write(db: IDBDatabase, revision: number, old: RoomDraft, next: RoomDraft): Promise<boolean> {
@@ -139,14 +142,18 @@ function write(db: IDBDatabase, revision: number, old: RoomDraft, next: RoomDraf
         return;
       }
       const complete = display(next);
-      const changed = old.works !== next.works || old.title !== next.title || old.soundtrack !== next.soundtrack;
+      const changed = old.works !== next.works || old.title !== next.title || old.soundtrack !== next.soundtrack || old.cover !== next.cover;
       if (complete && (changed || !check.result?.displayReady)) {
         saveDisplay(store, complete, revision+1, check.result?.displayReady ? display(old) : undefined);
         published = true;
       }
       const works = next.works.map(({ photo, ...work }) => work);
-      const { soundtrack, ...metadata } = next;
+      const { soundtrack, cover, ...metadata } = next;
       store.put({ format, version: versionFor(next), ...metadata, works, displayReady: Boolean(complete), revision: revision + 1 }, 'room');
+      if (cover !== old.cover) {
+        if (cover) store.put(cover, 'cover');
+        else store.delete('cover');
+      }
       if (soundtrack !== old.soundtrack) {
         if (soundtrack?.length) store.put(soundtrack, 'soundtrack');
         else store.delete('soundtrack');
@@ -187,7 +194,7 @@ export function useDraftStore(draft: RoomDraft, onRestore: (stored: RoomDraft) =
     let writing = false;
 
     function queue(next: RoomDraft) {
-      if (next.works === latest.works && next.title === latest.title && next.soundtrack === latest.soundtrack &&
+      if (next.works === latest.works && next.title === latest.title && next.soundtrack === latest.soundtrack && next.cover === latest.cover &&
           next.index === latest.index && next.photoIndex === latest.photoIndex && next.previous === latest.previous) return;
       latest = next;
       setStatus('saving');

@@ -244,3 +244,57 @@
 .make .make-public input[type=checkbox] { width: 16px; height: 16px; accent-color: #eed0a6 }
 .make-public button { margin-left: auto }
 .make-public p { font-size: 13px; color: var(--quiet); width: 100% }
+
+.make-title {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px 24px;
+}
+.make-cover { max-width: 188px }
+.make-cover-preview {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1.6;
+  overflow: hidden;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #100f0d;
+}
+.make-cover-preview img, .make-cover-preview::after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.make-cover-preview::after { content: ''; z-index: -1; background: linear-gradient(transparent 15%, #000b) }
+.make-cover-preview span {
+  max-width: 100%;
+  padding: 10px;
+  font: 400 22px/1.03 var(--font-serif);
+  letter-spacing: -.03em;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 5px #0009;
+}
+.make-cover-actions { display: flex; align-items: center }
+.make-cover-actions button { width: 42px; justify-content: center }
+.make-cover-actions .make-pick { justify-content: center; flex: 1; overflow: hidden; border-color: var(--line) }
+.make-cover-preview + .make-cover-actions .make-pick { padding: 0; border: none; background: transparent }
+.make-cover [role=alert] { font-size: 12px; color: #ffcfaa }
+@media(max-width:640px) {
+  .make-title { grid-template-columns: minmax(0,1fr) }
+  .make-cover { max-width: none; justify-self: start }
+  .make-cover:has(.make-cover-preview) { width: min(100%,365px); display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px }
+  .make-cover [role=alert] { grid-column: 1/-1 }
+  .make-cover-preview span { font-size: 18px }
+  .make-cover-preview + .make-cover-actions { flex-direction: column; justify-content: center; align-items: end }
+  .make-cover-preview + .make-cover-actions .make-pick { flex: none }
+}

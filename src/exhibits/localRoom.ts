@@ -16,7 +16,11 @@ export function openDatabase() {
 // This is the last *complete* version of the active room. Keep media out
 // of the small header so that editing a caption never rewrites a movie.
 export function saveDisplay(store: IDBObjectStore, room: ExhibitManifest, revision: number, old?: ExhibitManifest) {
-  const { artifacts, soundtrack, ...metadata } = room;
+  const { artifacts, cover, soundtrack, ...metadata } = room;
+  if (!old || old.cover !== cover) {
+    if (cover) store.put(cover, key + 'Cover');
+    else store.delete(key + 'Cover');
+  }
   const works = artifacts.map(({ source, ...work }, i) => {
     if (old?.artifacts[i]?.source !== source) store.put(source, key + i);
     return work;
@@ -47,9 +51,10 @@ async function readDisplay(after: number, slug?: string) {
         if (!header || header.revision <= after || (slug && header.metadata.slug !== slug)) return resolve(undefined);
         const media = header.works.map((_: unknown, i: number) => store.get(key + i));
         const audio = store.get(key + 'Songs');
+        const cover = store.get(key + 'Cover');
         tx.oncomplete = () => {
           const artifacts = header.works.map((work: object, i: number) => ({ ...work, source: media[i].result }));
-          resolve({ revision: header.revision, room: { ...header.metadata, artifacts, soundtrack: audio.result } });
+          resolve({ revision: header.revision, room: { ...header.metadata, artifacts, cover: cover.result, soundtrack: audio.result } });
         };
       };
     });

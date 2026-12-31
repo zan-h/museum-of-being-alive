@@ -70,6 +70,7 @@ export function Rooms({ rooms = PRESET_EXHIBITS, name = 'The Museum of Being Ali
           const index = roomIndex(position + delta);
           const room = rooms[index];
           const current = delta === 0;
+          const cover = roomCover(room);
           return (
             <a
               key={position + delta}
@@ -90,14 +91,14 @@ export function Rooms({ rooms = PRESET_EXHIBITS, name = 'The Museum of Being Ali
                 '--drag': drag + 'px',
               } as CSSProperties}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="museum-print" alt="" draggable={false} loading="lazy"
-                width={1440} height={864} decoding="async" src={roomCover(room)} />
+              {cover && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="museum-print" alt="" draggable={false} loading={current ? 'eager' : 'lazy'}
+                  decoding="async" src={cover} />
+              )}
               <div className="museum-label">
-                <div>
-                  <h3>{room.title}</h3>
-                  <p>{room.subtitle && <>{room.subtitle} <span>·</span> </>}{workCount(room)}</p>
-                </div>
+                <h3 data-long={room.title.length > 22 || undefined}>{room.title}</h3>
+                <p>{room.subtitle && <span>{room.subtitle} · </span>}{workCount(room)}</p>
                 <span className="museum-enter">Enter exhibit <Arrow /></span>
               </div>
             </a>

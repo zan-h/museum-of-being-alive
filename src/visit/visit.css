@@ -9,6 +9,8 @@ body:has(.museum-visit) { overflow: hidden; background: black }
   user-select: none;
   -webkit-user-select: none;
 }
+.museum-visit:focus { outline: none }
+.museum-visit[data-view="loading"] .museum-plaque { visibility: hidden }
 .museum-loading {
   position: absolute;
   inset: 0;
@@ -287,4 +289,42 @@ body:has(.museum-visit) { overflow: hidden; background: black }
   .museum-nearby { min-width:0; margin:0 auto 0 0; align-items:flex-start; flex-direction:column; gap:0 }
   .museum-nearby > button { max-width:100% }
   .museum-walk-keys { flex-shrink:0; margin:0 }
+}
+
+.museum-visit[data-roaming] .museum-reading {
+  padding: 16px 22px;
+  margin-bottom: 8px;
+  background: rgb(11 10 9 / 83%);
+  border: 1px solid #ffefcd2e;
+  border-radius: 14px;
+  backdrop-filter: blur(14px);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.museum-reading p { min-height: 0; line-height: 1.52 }
+.museum-nearby .museum-caption-prompt {
+  color: #f4dfbe;
+  font-size: 13px;
+  gap: 7px;
+  padding: 0 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.museum-caption-prompt kbd {
+  font: 11px/1.4 var(--museum-mono);
+  letter-spacing: .04em;
+  border: 1px solid #ffe4b971;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 2px 7px;
+  background: #15130eda;
+}
+.museum-caption-prompt[aria-expanded=true] kbd { color: #21190e; background: #f4dfbe }
+@media (pointer: coarse) {
+  .museum-caption-prompt kbd { display: none }
+  .museum-nearby .museum-caption-prompt { text-decoration: underline; text-underline-offset: 4px }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .museum-visit[data-roaming]:has(.museum-reading) .museum-plaque { flex-wrap: wrap }
+  .museum-visit[data-roaming] .museum-reading { flex-basis: 100%; margin-bottom: 0; padding: 8px 14px }
 }

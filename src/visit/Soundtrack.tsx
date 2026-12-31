@@ -46,8 +46,7 @@ function Player({ tracks, position }: Required<Pick<Props, 'tracks'>> & Pick<Pro
   const [failed, setFailed] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [mix, setMix] = useState(.72);
-  const unlockAudio = useGalleryAcoustics(audio, mix, position);
+  const unlockAudio = useGalleryAcoustics(audio, .72, position);
   const index = Math.min(cursor, tracks.length-1);
   const current = tracks[index];
   const title = current.fileName.replace(/\.[^.]+$/, '') || current.fileName;
@@ -169,12 +168,6 @@ function Player({ tracks, position }: Required<Pick<Props, 'tracks'>> & Pick<Pro
           }} />
         <span>{time(duration)}</span>
       </div>}
-      <label className="museum-soundtrack-mix">
-        Room sound <span>{Math.round(100*mix)}%</span>
-        <input aria-label="Room sound" type="range" min={0} max={100} step={1} value={Math.round(100*mix)}
-          onChange={event => setMix(event.currentTarget.valueAsNumber/100)} />
-        <small>Original</small><small>Grand hall</small>
-      </label>
     </div>}
   </div>;
 }

@@ -2,7 +2,7 @@
 
 Build a walkable 3D gallery from your own photographs, short films, words and music. The open-source starter includes a browser editor, a demo room and a visitor experience.
 
-Begin with one room. Give each exhibit a single photo, a photo series or a video, a few sentences in your own words and a visual treatment. The first photo or clip poster becomes the cover. You can make the whole museum in a browser or use [the guided prompt](PROMPT.md) with an assistant.
+Begin with one room. Give each exhibit a single photo, a photo series or a video, a few sentences in your own words and a visual treatment. Choose a separate cover photo and the room name will appear over it. Leave the cover empty to show the title alone. You can make the whole museum in a browser or use [the guided prompt](PROMPT.md) with an assistant.
 
 ## Start locally
 
@@ -39,7 +39,7 @@ The editor updates the active room in this browser after a successful save. Name
 
 Choose **Add songs** and select MP3, M4A, WAV or OGG files supported by your browser. The limits are 20 MiB per song and 45 MiB per room. Adjust the order with the arrows. Room and draft files include the audio, so share only songs you have permission to distribute.
 
-Visitors start playback with **Music**. The player shows the playlist, playback position and room sound controls. The slider runs from the original recording to a simulation of a high-ceilinged museum. As the visitor moves, reflections shift with position and direction. Read the [acoustics notes](docs/ACOUSTICS.md) for research, design choices and tests.
+Press **Music** to start playback. Open the player controls to skip songs or seek within a track. The player keeps the high-ceilinged gallery effect at 72%. As the visitor moves, reflections shift with position and direction. Read the [acoustics notes](docs/ACOUSTICS.md) for research, design choices and tests.
 
 ## Walk around an exhibit
 
@@ -47,7 +47,7 @@ The six photo treatments are **2.5D Parallax**, **Lenticular**, **Tunnel Book**,
 
 In **Preview room**, **Auto walk** visits each photograph and clip in order. It starts from the current work, or from the beginning if you are at the last work or in **Room view**. Select **Stop walk** to linger. Moving the angle slider, navigating manually or using playback controls also stops the tour. With reduced motion, the camera goes directly to each viewpoint and clips start paused.
 
-Choose **Free walk** to move forward and back with ↑ and ↓, turn with ← and →, or use WASD and the on-screen controls. Select a nearby title or press Escape to inspect a work. **End walk** returns to guided browsing.
+Desktop visitors start in **Free walk**. Phones start in **Auto walk**. Switch modes at any time. In Free walk, move forward and back with ↑ and ↓, turn with ← and →, or use WASD and the on-screen controls. Face a nearby work and press Space or tap **Read caption**. Press Space again to hide it, or walk away. Select the title to inspect the work. **End walk** returns to guided browsing.
 
 ## Photo series
 
@@ -61,7 +61,7 @@ Older room files and draft backups still open. Photos with a discontinued print 
 
 ## Short clips
 
-Use clips up to 30 seconds, 20 MiB each and 45 MiB of video per room. An H.264 MP4 is a good first choice. MOV and WebM playback depends on the browser and codec. The gallery uses a still poster for the cover and inactive screens. When a visitor selects the work, only that clip plays. It loops muted with pause, seek and sound controls. Reduced motion starts paused. The filters apply during playback. The file keeps the original video.
+Use clips up to 30 seconds, 20 MiB each and 45 MiB of video per room. An H.264 MP4 is a good first choice. MOV and WebM playback depends on the browser and codec. The gallery uses a still poster for inactive screens. When a visitor selects the work, only that clip plays. It loops muted with pause, seek and sound controls. Reduced motion starts paused. The filters apply during playback. The file keeps the original video.
 
 Choose a **Film look** and a **3D installation** independently. New clips start with **16mm Film** and **2.5D Parallax** in **Classic**. For a single curved screen choose **Cinema**. **Flat view** and **3D view** keep the same playback position. Moving around the installation changes how the film appears, but the original camera view limits what you can see.
 

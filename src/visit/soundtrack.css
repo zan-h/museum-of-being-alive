@@ -60,7 +60,7 @@
 .museum-soundtrack-song, .museum-soundtrack-time { display: flex; align-items: center }
 .museum-soundtrack-song { margin-right: -10px; min-height: 44px }
 .museum-soundtrack-song > div { min-width: 0; flex: 1 }
-.museum-soundtrack-panel span, .museum-soundtrack-panel small {
+.museum-soundtrack-panel span {
   font: 400 11px/1.5 var(--museum-mono);
   color: #d6cfc4;
 }
@@ -83,15 +83,6 @@
   cursor: pointer;
   touch-action: pan-y;
 }
-.museum-soundtrack-mix {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  border-top: 1px solid #fff2;
-  margin-top: 9px;
-  padding-top: 13px;
-}
-.museum-soundtrack-mix input { grid-column: 1 / -1 }
-.museum-soundtrack-mix span, .museum-soundtrack-mix small:last-child { text-align: right }
 @media (max-width: 650px) {
   .museum-soundtrack { left: 12px; font-size: 12px }
   .museum-soundtrack-strip button:first-child { gap: 4px; padding-inline: 9px }

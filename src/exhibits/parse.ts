@@ -1,5 +1,5 @@
 import { validateSoundtrack } from './audio';
-import { MAX_WORKS } from './types';
+import { MAX_WORKS, type EmbeddedImage } from './types';
 import { MEDIUMS } from '../types';
 import { clipBytes, MAX_ROOM_CLIP_BYTES, validateClip } from './clips';
 import {
@@ -60,6 +60,17 @@ function embeddedImage(value: unknown) {
     case 'png': return data.startsWith('iVBORw0KGgo');
     case 'webp': return data.startsWith('UklGR') && atob(data.slice(0, 16)).endsWith('WEBP');
   }
+}
+
+export function validateCover(value: unknown): asserts value is EmbeddedImage | undefined {
+  if (value === undefined) return;
+  const image = value as EmbeddedImage;
+  if (!image || typeof image !== 'object' || Array.isArray(image) ||
+      Object.keys(image).some(key => key !== 'fileName' && key !== 'dataUrl') ||
+      !embeddedImage(image.dataUrl)) {
+    throw new Error('Choose a single JPEG, PNG or WebP room cover.');
+  }
+  text(image.fileName, 'cover.fileName');
 }
 
 export function validateMedia(source: ArtifactSource, treatment: TreatmentId, field = 'source'): void {
@@ -150,6 +161,7 @@ export function parseGalleryEntry(value: unknown, photos: ReadonlySet<string>): 
   unit(architecture.fogDensity, 'architecture.fogDensity');
   text(architecture.floorCode, 'architecture.floorCode', true);
 
+  validateCover(room.cover);
   validateSoundtrack(room.soundtrack);
   if (!Array.isArray(room.artifacts) || !room.artifacts.length || room.artifacts.length > MAX_WORKS) {
     throw new Error('Include 1 to 32 works in artifacts. Split larger selections across rooms.');

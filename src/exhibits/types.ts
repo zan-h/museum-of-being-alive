@@ -107,6 +107,7 @@ export interface ExhibitArchitecture {
 export const MAX_WORKS = 32;
 
 export interface ExhibitManifest {
+  cover?: EmbeddedImage;
   soundtrack?: RoomTrack[];
   schemaVersion: '1.0' | '1.1' | '1.2';
   id: string;

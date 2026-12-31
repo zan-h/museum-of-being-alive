@@ -49,18 +49,18 @@ export function blank(): Draft {
   return { title: '', words: '', treatment: 'depth-parallax' };
 }
 
-export function promptFor(title: string, works: Draft[], soundtrack?: RoomTrack[]) {
+export function promptFor(title: string, works: Draft[], soundtrack?: RoomTrack[], cover?: ExhibitManifest['cover']) {
   const entries = works.map(({ title, words, photo, treatment, installation, parallax }) => ({
     ...(photo?.clip ? { clip: photo.fileName } : photo?.additionalPhotos?.length
       ? { photos: photosOf(photo).map(item => item.fileName) }
       : { photo: photo?.fileName || '' }), title, words, treatment, installation, parallax,
   }));
-  if (!soundtrack?.length && !title && entries.length === 1 && !works[0].photo && !entries[0].title &&
+  if (!cover && !soundtrack?.length && !title && entries.length === 1 && !works[0].photo && !entries[0].title &&
       !entries[0].words && entries[0].treatment === 'depth-parallax') return template;
   return template + '\n## My draft in display order\n\n' +
     'I will supply the media files separately. Ask only for missing details.\n\n' +
     (soundtrack?.length ? 'Include the supplied songs as a room soundtrack in the listed order.\n\n' : '') +
-    JSON.stringify({ room: title, exhibits: entries, soundtrack: soundtrack?.map(track => track.fileName) }, null, 2);
+    JSON.stringify({ room: title, cover: cover?.fileName, exhibits: entries, soundtrack: soundtrack?.map(track => track.fileName) }, null, 2);
 }
 
 export function openRoom(value: unknown) {
@@ -73,16 +73,18 @@ export function openRoom(value: unknown) {
       original: { placard: artifact.placard, params: artifact.params },
     };
   });
-  return { original: { ...original, artifacts: [], soundtrack: undefined }, works, soundtrack: original.soundtrack };
+  const { cover, soundtrack, ...settings } = original;
+  return { original: { ...settings, artifacts: [] }, works, soundtrack, cover };
 }
 
-export function buildRoom(title: string, works: Draft[], previous?: ExhibitManifest, soundtrack?: RoomTrack[]): ExhibitManifest {
+export function buildRoom(title: string, works: Draft[], previous?: ExhibitManifest, soundtrack?: RoomTrack[], cover?: ExhibitManifest['cover']): ExhibitManifest {
   const slug = title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'room-' + (Array.from(title.trim(), c => c.codePointAt(0)!.toString(36)).join('-') || 'untitled');
   return {
     subtitle: '', curator: '', year: '', wingCode: '', statement: '',
     architecture: { accentColor: '#f3d5a5', fogDensity: 0.042, floorCode: '' },
     ...previous,
+    cover,
     soundtrack: soundtrack?.length ? soundtrack : undefined,
     schemaVersion: works.some(work => work.photo?.additionalPhotos?.length) ? '1.2'
       : works.some(work => isClip(work.treatment)) ? '1.1' : '1.0',

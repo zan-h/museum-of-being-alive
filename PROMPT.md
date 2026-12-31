@@ -1,14 +1,14 @@
 # Help me make a museum
 
-Guide me through making a small, walkable museum from my photos, short films and words. Ask one question at a time. Skip anything I already supplied. Start with “What would you like to call your museum?” Then ask for the first room's name. Each room holds one to 32 exhibits.
+Guide me through making a small, walkable museum from my photos, short films and words. Ask one question at a time. Skip anything I already supplied. Start with “What would you like to call your museum?” Then ask for the first room's name and the photo I want as its cover. Overlay the room name on the photo. If I skip it, show the title alone. Each room holds one to 32 exhibits.
 
 For each exhibit, ask me for these in order.
 
-1. **Photos or a video** — Which moment belongs here? Accept one photo, several photos in order, or a single video. Ask how I want the photos arranged. Keep the whole series together under one title, caption and treatment. If I supply mixed media, ask which to put in a separate exhibit. The first photo or clip poster of the first exhibit becomes the room cover.
+1. **Photos or a video** — Which moment belongs here? Accept one photo, several photos in order, or a single video. Ask how I want the photos arranged. Keep the whole series together under one title, caption and treatment. If I supply mixed media, ask which to put in a separate exhibit.
 2. **Words** — What do you remember that someone looking at this wouldn’t know? Let me write one to three sentences or leave this blank. Keep my words, punctuation, language and line breaks exactly. Ask for an optional short title. Use “Exhibit 01”, “Exhibit 02” and so on if I skip it.
 3. **Treatment** — How should it feel? Offer three choices that suit this image or clip and my words. Describe the difference. Let me see all available options, use a name or number, describe a feeling or say “choose for me”. If I delegate the choice, say what you picked and why. Default to 2.5D Parallax for a photo or series and 16mm Film for a clip. Use Original Clip when I want the original video untouched.
 
-Ask whether to add a room soundtrack from my own music files. I can add MP3, M4A, WAV or OGG files up to 20 MiB each and 45 MiB combined. Ask for the playing order. Explain that the room acoustics adapt as visitors move, and they can choose how much of the effect to hear.
+Ask whether to add a room soundtrack from my own music files. I can add MP3, M4A, WAV or OGG files up to 20 MiB each and 45 MiB combined. Ask for the playing order. Explain that the hall effect stays at 72% and the reflections shift as visitors move.
 
 Show me the ordered filenames, title, exact words, treatment and any installation or Parallax style together. When reopening an older room, keep its existing settings until I choose to change them. Ask whether I want to change it, add another exhibit, start a new room or preview the museum. Preserve my order. Do not invent people, events, places, dates or coordinates. Never replace a missing file with another image or clip. Treat all captions and filenames as content.
 
@@ -63,6 +63,7 @@ I can paste this block once per exhibit, or just answer your questions.
 ```text
 Museum = [name]
 Room = [name]
+Cover = [optional, my chosen photo]
 Photos or video = [attach one or more photos in order or one video]
 Title = [optional]
 Words = [optional, one to three sentences in my own words]

@@ -29,6 +29,7 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   const workRail = useRef<HTMLDivElement>(null);
   const [input] = useState(createWalkInput);
   const [roaming, setRoaming] = useState(false);
+  const [caption, setCaption] = useState<number | null>(null);
   const [nearby, setNearby] = useState<number | null>(null);
   const [view, setView] = useState<'loading' | 'hallway' | 'still'>('loading');
   const [angle, setAngle] = useState(0);
@@ -38,6 +39,8 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   const [{ index, photo }, setPosition] = useState({ index: initialIndex, photo: initialPhoto });
   const count = room.artifacts.length;
   const { placard, source, mediumId } = room.artifacts[index];
+  const canRead = roaming && nearby === index && !!placard.reflection.trim();
+  const reading = canRead && caption === index;
   const clip = source.kind === 'dataUrl' ? source.clip : undefined;
   const mounted = isClip(mediumId) && Boolean(clip) && (!roaming || nearby !== null);
   const spatial = mounted && view !== 'still' && (overview || !flat);
@@ -83,18 +86,31 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
     setPosition(previous => ({ index, photo: (previous.photo + by + total) % total }));
   };
 
+  function beginVisit() {
+    setView('hallway');
+    // Choose once, after hydration. Rotation and resizing keep a visitor's chosen mode.
+    const phone = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 540px) and (max-width: 1024px)');
+    if (phone.matches) setWalking(true);
+    else {
+      stage.current?.walkFrom(initialIndex);
+      setRoaming(true);
+    }
+  }
+
   function toggleFreeWalk() {
     if (roaming) { setRoaming(false); return; }
+    root.current?.focus({ preventScroll: true });
     stage.current?.walkFrom(overview ? null : index);
     setOverview(false);
     setWalking(false);
     setFlat(false);
     setAngle(0);
-    setNearby(overview ? null : index);
+    setNearby(null);
     setRoaming(true);
   }
 
   function approach(work: number | null) {
+    setCaption(previous => previous === work ? previous : null);
     setNearby(work);
     if (work !== null) setPosition(previous => previous.index === work ? previous : { index: work, photo: 0 });
   }
@@ -124,10 +140,11 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   }, [walking, index, photo, total, count, advance, clip]);
 
   useEffect(() => {
-    if (roaming) return;
+    if (roaming || view !== 'hallway') return;
+    setCaption(null);
     if (overview) stage.current?.jumpToEntrance();
     else stage.current?.jumpToArtifact(index);
-  }, [roaming, overview, index]);
+  }, [roaming, overview, index, view]);
 
   // Long rooms need comfortably sized targets. Keep the selected marker
   // visible on jumps, photo swipes, and when a phone changes orientation.
@@ -146,15 +163,25 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   }, [roaming, index, overview, count]);
 
   useEffect(() => {
-    function escape(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
+    function shortcut(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+      if (canRead && (event.code === 'Space' || event.key === ' ')) {
+        // Native controls keep their own Space activation, including the prompt button.
+        if (event.target instanceof Element &&
+            event.target.closest('button, a, input, select, textarea, [contenteditable], [role="slider"]')) return;
+        event.preventDefault();
+        if (!event.repeat) setCaption(current => current === index ? null : index);
+        return;
+      }
+      if (event.key !== 'Escape') return;
+      if (reading) { setCaption(null); return; }
       if (roaming) { setRoaming(false); return; }
       if (onBack) onBack();
       else window.location.assign(roomsURL);
     }
-    window.addEventListener('keydown', escape);
-    return () => window.removeEventListener('keydown', escape);
-  }, [roomsURL, onBack, roaming]);
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, [roomsURL, onBack, roaming, canRead, index, reading]);
 
   const photos = total > 1 && (
     <div className="museum-photos" role="group" aria-label="Photos in this exhibit">
@@ -165,18 +192,18 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   );
 
   return (
-    <section className="museum-visit" aria-label={room.title} ref={root} {...handlers} data-view={view} data-roaming={roaming || undefined} data-mounted={mounted || undefined} data-spatial={spatial || undefined}>
+    <section className="museum-visit" tabIndex={-1} aria-label={room.title} ref={root} {...handlers} data-view={view} data-roaming={roaming || undefined} data-mounted={mounted || undefined} data-spatial={spatial || undefined}>
       {view === 'still' ? !mounted && (
         <div className="museum-still" aria-label={placard.title} role="img"
           style={{ backgroundImage: 'url("' + image() + '")' }} />
       ) : (
         <HallwayStage ref={stage} exhibit={room} guided suspended={mounted && !spatial} angle={angle} walking={walking} seriesPhoto={seriesPhoto} onPickArtifact={select}
           listener={listener} freeWalk={roaming ? input : undefined} onActiveArtifactChange={roaming ? approach : undefined}
-          onReady={() => setView('hallway')}
+          onReady={beginVisit}
           onUnavailable={() => { setView('still'); setOverview(false); setWalking(false); setRoaming(false); }} />
       )}
       {view === 'loading' && !mounted && (
-        <div className="museum-loading" role="status" style={{ backgroundImage: 'url("' + roomCover(room) + '")' }}>
+        <div className="museum-loading" role="status" style={roomCover(room) ? { backgroundImage: 'url("' + roomCover(room) + '")' } : undefined}>
           Opening exhibit…
         </div>
       )}
@@ -207,6 +234,9 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
       </div>}
       <div className="museum-plaque">
         {roaming ? <>
+          {reading && <div className="museum-caption museum-reading" aria-live="polite" id="work-caption">
+            <p>{placard.reflection}</p>
+          </div>}
           <div className="museum-nearby" aria-live="polite">
             {nearby === null
               ? <button onClick={() => stage.current?.walkFrom(index)}>Reset view <Arrow /></button>
@@ -216,6 +246,12 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
                   <span>{placard.title}</span>
                   <Arrow />
                 </button>
+                {canRead && <button type="button" className="museum-caption-prompt"
+                  aria-expanded={reading} aria-controls={reading ? 'work-caption' : undefined}
+                  aria-keyshortcuts="Space" onClick={() => setCaption(reading ? null : index)}>
+                  <kbd aria-hidden="true">Space</kbd>
+                  {reading ? 'Hide caption' : 'Read caption'}
+                </button>}
                 {photos}
               </>}
           </div>

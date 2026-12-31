@@ -1,10 +1,7 @@
 import type { ExhibitManifest } from '../exhibits/types';
 
 export function roomCover(room: ExhibitManifest) {
-  const source = room.artifacts[0].source;
-  if (source.kind === 'dataUrl') return source.dataUrl;
-  if (source.kind === 'url') return source.url;
-  return '/museum-art/2026-wrapped.webp';
+  return room.cover?.dataUrl ?? '';
 }
 
 export function workCount(room: ExhibitManifest) {

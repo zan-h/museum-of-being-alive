@@ -10,6 +10,11 @@ and `02-away.exhibit.json`. The `slug` inside each file sets its address, such a
 `/museum/home`. Use a unique `id` and `slug` for every room. Slugs use lowercase
 letters, digits and single hyphens.
 
+The optional room-level `cover` holds one JPEG, PNG or WebP as
+`{fileName, dataUrl}`. The visitor overlays the room title on this image.
+Without a cover only the title is used. Reordering the exhibits leaves this
+choice unchanged.
+
 Each room holds 1 to 32 works in the order listed in `artifacts`. Use the
 version 1.0, 1.1 or 1.2 format in `src/exhibits/types.ts`. Each work needs its own ID,
 title and source. Leave unknown dates, coordinates, years and other optional
