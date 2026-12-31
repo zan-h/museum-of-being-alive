@@ -1,0 +1,180 @@
+/* Keep the reflection readable while the camera moves behind it. */
+.museum-reflection {
+  position: relative;
+  text-align: center;
+  margin-inline: auto;
+  color: #fff9eb;
+  --lean: -1.5deg;
+}
+.museum-reflection[data-side="right"] { --lean: 1.5deg }
+.museum-visit .museum-reflection p {
+  margin: 0 auto;
+  min-height: 0;
+  max-height: 26dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-wrap: balance;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: inherit;
+  font-size: clamp(15px, 1.9dvh, 18px);
+  line-height: 1.45;
+}
+.museum-caption .museum-reflection p { max-height: none; overflow: visible }
+
+/* Light spill */
+.museum-reflection[data-caption="light"] { padding-top: 17px }
+.museum-visit .museum-reflection[data-caption="light"] p {
+  font: 400 clamp(19px, 2.65dvh, 25px)/1.25 var(--museum-serif);
+  letter-spacing: -.006em;
+  text-shadow: 0 2px 6px #000, 0 0 18px #000b;
+  padding: 2px 4px;
+}
+.museum-reflection[data-caption="light"]::before,
+.museum-reflection[data-caption="light"]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.museum-reflection[data-caption="light"]::before {
+  width: 102px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f8cc84 50%, transparent);
+}
+.museum-reflection[data-caption="light"]::after {
+  width: 4px;
+  height: 4px;
+  transform: rotate(45deg);
+  background: #fff1ce;
+  box-shadow: 0 0 10px 2px #fbbc6280;
+}
+.museum-light-trail {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  overflow: visible;
+  color: #ffdb99;
+  pointer-events: none;
+  opacity: 0;
+}
+.museum-visit .museum-reflection .museum-phrase {
+  display: inline;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  white-space: inherit;
+}
+
+/* Field note */
+.museum-reflection[data-caption="note"] {
+  max-width: 520px;
+  margin-block: 6px 12px;
+  background: linear-gradient(96deg, #eee5cf, #fff6e0 49%, #eadfc6 50%, #f9efd9 54%, #ede1c7);
+  box-shadow: 0 12px 28px #0009, inset 0 -1px 1px #998868;
+  color: #302618;
+  padding: 18px 24px 18px 36px;
+  transform-origin: center bottom;
+}
+.museum-reflection[data-caption="note"]::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 21px;
+  width: 1px;
+  background: #a953344a;
+}
+.museum-reflection[data-caption="note"]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 15px;
+  height: 15px;
+  background: linear-gradient(135deg, #d8c9ad 45%, #726145 50%, #030302 52%);
+}
+.museum-visit .museum-reflection[data-caption="note"] p {
+  font: 400 clamp(13px, 1.65dvh, 15px)/1.55 var(--museum-mono);
+  text-align: left;
+  text-wrap: pretty;
+  letter-spacing: -.025em;
+}
+
+/* Afterimage */
+.museum-visit .museum-reflection[data-caption="echo"] p {
+  color: #fffcef;
+  font-weight: 500;
+  line-height: 1.5;
+  text-shadow: 0 1px 3px #000, 0 2px 12px black;
+  letter-spacing: .006em;
+}
+.museum-reflection[data-caption="echo"] {
+  padding: 9px 15px;
+  background: linear-gradient(90deg, transparent, #030303ad 14%, #030303ad 86%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .museum-light-trail:has([d]) {
+    stroke-dasharray: .34 1;
+    animation: museum-trace .57s cubic-bezier(.24,.54,.41,1) both;
+    filter: drop-shadow(0 0 4px #ffc878);
+  }
+  .museum-reflection[data-caption="light"]::before { animation: museum-spread .62s .19s ease-out both }
+  .museum-reflection[data-caption="light"]::after { animation: museum-glint .67s .18s both }
+  .museum-reflection[data-caption="light"] p { animation: museum-settle .6s .16s ease-out both }
+  .museum-phrase { animation: museum-words .46s both }
+  .museum-reflection[data-caption="note"] { animation: museum-unfold .73s cubic-bezier(.25,.84,.25,1) both }
+  .museum-reflection[data-caption="note"] p { animation: museum-ink .65s .12s both }
+  .museum-reflection[data-caption="echo"] p { animation: museum-register .82s ease-out both }
+}
+@keyframes museum-trace {
+  0% { stroke-dashoffset: .34; opacity: 0 }
+  20%, 66% { opacity: .92 }
+  100% { stroke-dashoffset: -1; opacity: 0 }
+}
+@keyframes museum-spread {
+  from { transform: scaleX(0); opacity: 0 }
+  55% { transform: scaleX(1.35); opacity: 1 }
+  to { transform: scaleX(1); opacity: .9 }
+}
+@keyframes museum-glint {
+  from { opacity: 0; transform: scale(0) rotate(45deg) }
+  54% { opacity: 1; transform: scale(1.45) rotate(45deg) }
+  to { opacity: 1; transform: scale(1) rotate(45deg) }
+}
+@keyframes museum-settle {
+  from { filter: blur(3px); transform: translateY(7px) }
+  to { filter: blur(0); transform: none }
+}
+@keyframes museum-words { from { opacity: 0 } to { opacity: 1 } }
+@keyframes museum-unfold {
+  from { opacity: 0; transform: perspective(700px) rotateX(74deg) rotateZ(var(--lean)) translateY(14px) }
+  60% { opacity: 1; transform: perspective(700px) rotateX(-4deg) rotateZ(var(--lean)) }
+  to { opacity: 1; transform: none }
+}
+@keyframes museum-ink {
+  from { opacity: 0; clip-path: inset(0 0 100% 0) }
+  to { opacity: 1; clip-path: inset(0) }
+}
+@keyframes museum-register {
+  0% { opacity: 0; color: transparent; text-shadow: -18px 0 5px #fb9c75, 18px 0 5px #88c8ec }
+  45% { opacity: 1; color: #fffcef70; text-shadow: -3px 0 1px #fb9c75, 3px 0 1px #88c8ec }
+  100% { opacity: 1; color: #fffcef; text-shadow: 0 1px 3px #000, 0 2px 12px #000 }
+}
+@media (max-width: 650px), (max-height: 720px) {
+  .museum-visit .museum-reflection[data-caption="light"] p { font-size: 18px }
+  .museum-reflection[data-caption="note"] { padding: 12px 15px 12px 26px }
+  .museum-reflection[data-caption="note"]::before { left: 15px }
+  .museum-caption .museum-reflection[data-caption="light"] { padding-top: 11px }
+  .museum-caption .museum-reflection[data-caption="light"]::before,
+  .museum-caption .museum-reflection[data-caption="light"]::after { top: 1px }
+  .museum-visit .museum-caption:has(.museum-reflection) { max-height: 34dvh }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .museum-visit .museum-reflection p { font-size: 14px }
+  .museum-visit .museum-reflection[data-caption="light"] p { font-size: 16px }
+  .museum-visit .museum-caption:has(.museum-reflection) { max-height: 36dvh }
+  .museum-reflection[data-caption="note"] { padding-block: 8px; margin-block: 3px }
+}

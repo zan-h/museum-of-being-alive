@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, Download, FolderOpen, Save, ImagePlus, Plus, Trash2 } from 'lucide-react';
-import { isClip, MAX_WORKS, ALL_INSTALLATIONS, INSTALLATIONS, PARALLAX, type DisplaySettings, type TreatmentId, type ExhibitManifest } from '../exhibits/types';
+import { ArrowLeft, Captions, Check, ChevronLeft, ChevronRight, Copy, Download, FolderOpen, Save, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { isClip, CAPTION_STYLES, type CaptionStyle, MAX_WORKS, ALL_INSTALLATIONS, INSTALLATIONS, PARALLAX, type DisplaySettings, type TreatmentId, type ExhibitManifest } from '../exhibits/types';
 import { isClipFile, readClip, clipBytes, MAX_ROOM_CLIP_BYTES, MAX_CLIP_BYTES, MAX_CLIP_SECONDS } from '../exhibits/clips';
 import { useDraftStore, downloadDraft, parseDraft, type RoomDraft } from './drafts';
 import { allPhotoOptions, allClipOptions, photoOptions, clipOptions } from '../visit/treatments';
@@ -18,6 +18,12 @@ import { Reorder } from './Reorder';
 import { PhotoStrip } from './PhotoStrip';
 import { asSeries, photosOf, readPhotos } from './photos';
 import './create.css';
+
+const captions = {
+  light: { label: 'Light spill', detail: 'A golden line extends from the artwork as each phrase comes into focus.' },
+  note: { label: 'Field note', detail: 'A slip of ivory paper unfolds to reveal a typewritten note.' },
+  echo: { label: 'Afterimage', detail: 'Two coloured shadows meet to form a film subtitle.' },
+} satisfies Record<CaptionStyle, { label: string; detail: string }>;
 
 type Choice = { id: string; shortName: string };
 function Picker({ id, label, value, options, onChange, disabled, description, legacy }: {
@@ -85,6 +91,7 @@ function ClipStudy({ photo, treatment, title, spatial, fallback, installation, p
 export default function Create() {
   const [title, setTitle] = useState('');
   const [previous, setPrevious] = useState<ExhibitManifest>();
+  const [captionStyle, setCaptionStyle] = useState<CaptionStyle>('light');
   const [cover, setCover] = useState<ExhibitManifest['cover']>();
   const [soundtrack, setSoundtrack] = useState<ExhibitManifest['soundtrack']>();
   const [works, setWorks] = useState<Draft[]>([blank()]);
@@ -111,12 +118,13 @@ export default function Create() {
   const installation = ALL_INSTALLATIONS.find(item => item.id === (current.installation ?? 'cinema'))!;
   const parallax = PARALLAX.find(item => item.id === (current.parallax ?? 'classic'))!;
   const relief = (current.photo?.clip ? installation.id : current.treatment) === 'depth-parallax';
-  const draft = useMemo(() => ({ title, works, previous, index, photoIndex, soundtrack, cover }),
-    [title, works, previous, index, photoIndex, soundtrack, cover]);
+  const draft = useMemo(() => ({ title, works, previous, index, photoIndex, soundtrack, cover,
+    captionStyle: captionStyle === 'light' ? undefined : captionStyle }),
+    [title, works, previous, index, photoIndex, soundtrack, cover, captionStyle]);
   const autosave = useDraftStore(draft, applyDraft);
   const hasClips = works.some(work => work.photo?.clip);
-  const room = useMemo(() => works.every(work => work.photo) ? buildRoom(title, works, previous, soundtrack, cover) : null,
-    [title, works, previous, soundtrack, cover]);
+  const room = useMemo(() => works.every(work => work.photo) ? buildRoom(title, works, previous, soundtrack, cover, captionStyle) : null,
+    [title, works, previous, soundtrack, cover, captionStyle]);
 
   const publishing = usePublishing(room, !busy && autosave.status === 'saved');
 
@@ -153,6 +161,7 @@ export default function Create() {
     setPrevious(value.previous);
     setSoundtrack(value.soundtrack);
     setCover(value.cover);
+    setCaptionStyle(value.captionStyle ?? 'light');
     setTitle(value.title);
     setWorks(value.works);
     select(value.index, value.photoIndex);
@@ -174,7 +183,8 @@ export default function Create() {
         applyDraft(parseDraft(data));
       } else {
         const loaded = openRoom(data);
-        applyDraft({ previous: loaded.original, title: loaded.original.title, works: loaded.works, soundtrack: loaded.soundtrack, cover: loaded.cover, index: 0 });
+        applyDraft({ previous: loaded.original, title: loaded.original.title, works: loaded.works, soundtrack: loaded.soundtrack,
+          cover: loaded.cover, captionStyle: loaded.captionStyle, index: 0 });
       }
       setSaved(true);
       setNotice('Opened ' + file.name + '.');
@@ -265,7 +275,7 @@ export default function Create() {
   }
 
   async function copy() {
-    const prompt = promptFor(title, works, soundtrack, cover);
+    const prompt = promptFor(title, works, soundtrack, cover, draft.captionStyle);
     try {
       await navigator.clipboard.writeText(prompt);
       setNotice('Prompt copied. Attach the media files separately when you paste it.');
@@ -392,6 +402,23 @@ export default function Create() {
               }} />}
           </div>
         </div>
+        <section className="make-captions" aria-labelledby="caption-heading">
+          <div>
+            <h2 id="caption-heading"><Captions aria-hidden="true" /> Room captions</h2>
+            <p id="caption-description" aria-live="polite">{captions[captionStyle].detail}</p>
+          </div>
+          <div role="radiogroup" aria-label="Caption style" aria-describedby="caption-description">
+            {CAPTION_STYLES.map(style => <label key={style}>
+              <input type="radio" name="caption-style" value={style} checked={captionStyle === style}
+                disabled={busy} onChange={() => {
+                  setCaptionStyle(style);
+                  setSaved(false);
+                  select(index, photoIndex);
+                }} />
+              <span>{captions[style].label}</span>
+            </label>)}
+          </div>
+        </section>
         <Soundtracks tracks={soundtrack} disabled={busy} onBusyChange={setBusy} onChange={tracks => {
           setSoundtrack(tracks.length ? tracks : undefined);
           setSaved(false);

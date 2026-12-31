@@ -1,5 +1,5 @@
 import { validateSoundtrack } from './audio';
-import { MAX_WORKS, type EmbeddedImage } from './types';
+import { CAPTION_STYLES, MAX_WORKS, type CaptionStyle, type EmbeddedImage } from './types';
 import { MEDIUMS } from '../types';
 import { clipBytes, MAX_ROOM_CLIP_BYTES, validateClip } from './clips';
 import {
@@ -59,6 +59,12 @@ function embeddedImage(value: unknown) {
     case 'jpeg': return data.startsWith('/9j/');
     case 'png': return data.startsWith('iVBORw0KGgo');
     case 'webp': return data.startsWith('UklGR') && atob(data.slice(0, 16)).endsWith('WEBP');
+  }
+}
+
+export function validateCaptionStyle(value: unknown): asserts value is CaptionStyle | undefined {
+  if (value !== undefined && !CAPTION_STYLES.some(style => style === value)) {
+    throw new Error('Choose Light spill, Field note or Afterimage for room captions.');
   }
 }
 
@@ -162,6 +168,7 @@ export function parseGalleryEntry(value: unknown, photos: ReadonlySet<string>): 
   text(architecture.floorCode, 'architecture.floorCode', true);
 
   validateCover(room.cover);
+  validateCaptionStyle(room.captionStyle);
   validateSoundtrack(room.soundtrack);
   if (!Array.isArray(room.artifacts) || !room.artifacts.length || room.artifacts.length > MAX_WORKS) {
     throw new Error('Include 1 to 32 works in artifacts. Split larger selections across rooms.');

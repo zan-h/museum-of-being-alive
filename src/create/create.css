@@ -298,3 +298,48 @@
   .make-cover-preview + .make-cover-actions { flex-direction: column; justify-content: center; align-items: end }
   .make-cover-preview + .make-cover-actions .make-pick { flex: none }
 }
+
+.make-captions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.make-captions + .make-soundtrack { margin-top: 0 }
+.make-captions h2 { display: flex; align-items: center; gap: 10px }
+.make-captions p { color: var(--quiet); margin-top: 8px; font-size: 13px }
+.make-captions [role=radiogroup] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.make-captions label { position: relative; cursor: pointer }
+.make-captions input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
+.make-captions label span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 100%;
+  border-radius: 24px;
+  padding-inline: 14px;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.make-captions label:hover span { color: var(--cream) }
+.make-captions input:checked + span { background: var(--cream); color: #191612 }
+.make-captions input:focus-visible + span { outline: 2px solid #f5cb90; outline-offset: 3px }
+.make-captions input:disabled + span { opacity: .55 }
+@media (max-width: 740px) {
+  .make-captions { display: grid; gap: 12px }
+  .make-captions label span { padding-inline: 3px }
+}
+@media (max-width: 450px) {
+  .make-captions { font-size: 13px }
+  .make-captions p, .make-captions label span { font-size: 12px }
+}

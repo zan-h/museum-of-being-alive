@@ -65,8 +65,8 @@ export function parseExhibitJson(rawText: string): ExhibitManifest {
     throw new Error('Invalid .exhibit.json: missing artifacts array.');
   }
   // The legacy lab only handles a single image and the original 3D treatments.
-  if (parsed.cover || parsed.soundtrack?.length || parsed.artifacts.length > 16) {
-    throw new Error('Open this room in /create to preserve the cover, soundtrack and all exhibits.');
+  if (parsed.captionStyle || parsed.cover || parsed.soundtrack?.length || parsed.artifacts.length > 16) {
+    throw new Error('Open this room in /create to preserve room settings, media and all exhibits.');
   }
   if (parsed.schemaVersion === '1.1' || parsed.schemaVersion === '1.2' || parsed.artifacts.some(work =>
     isClip(work?.mediumId) || isSculpture(work?.mediumId) || work?.parallax || work?.installation ||

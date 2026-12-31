@@ -15,6 +15,9 @@ The optional room-level `cover` holds one JPEG, PNG or WebP as
 Without a cover only the title is used. Reordering the exhibits leaves this
 choice unchanged.
 
+The optional `captionStyle` field accepts `light` (Light spill, the default),
+`note` (Field note) and `echo` (Afterimage). Empty reflections are skipped.
+
 Each room holds 1 to 32 works in the order listed in `artifacts`. Use the
 version 1.0, 1.1 or 1.2 format in `src/exhibits/types.ts`. Each work needs its own ID,
 title and source. Leave unknown dates, coordinates, years and other optional

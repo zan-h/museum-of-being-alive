@@ -106,7 +106,12 @@ export interface ExhibitArchitecture {
 
 export const MAX_WORKS = 32;
 
+export const CAPTION_STYLES = ['light', 'note', 'echo'] as const;
+export type CaptionStyle = typeof CAPTION_STYLES[number];
+
 export interface ExhibitManifest {
+  /** A room-wide reveal. Older rooms use Light spill. */
+  captionStyle?: CaptionStyle;
   cover?: EmbeddedImage;
   soundtrack?: RoomTrack[];
   schemaVersion: '1.0' | '1.1' | '1.2';

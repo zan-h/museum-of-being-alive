@@ -1,7 +1,7 @@
 import type { RoomTrack } from '../exhibits/audio';
 import { DEFAULT_PARAMS } from '../types';
 import { parseGalleryEntry } from '../exhibits/parse';
-import { isClip, type DisplaySettings, type TreatmentId, type ArtifactSource, type ExhibitArtifact, type ExhibitManifest } from '../exhibits/types';
+import { isClip, type CaptionStyle, type DisplaySettings, type TreatmentId, type ArtifactSource, type ExhibitArtifact, type ExhibitManifest } from '../exhibits/types';
 import { photosOf } from './photos';
 import { numberLabel } from '../visit/paging';
 import template from '../../PROMPT.md?raw';
@@ -49,18 +49,18 @@ export function blank(): Draft {
   return { title: '', words: '', treatment: 'depth-parallax' };
 }
 
-export function promptFor(title: string, works: Draft[], soundtrack?: RoomTrack[], cover?: ExhibitManifest['cover']) {
+export function promptFor(title: string, works: Draft[], soundtrack?: RoomTrack[], cover?: ExhibitManifest['cover'], captionStyle?: CaptionStyle) {
   const entries = works.map(({ title, words, photo, treatment, installation, parallax }) => ({
     ...(photo?.clip ? { clip: photo.fileName } : photo?.additionalPhotos?.length
       ? { photos: photosOf(photo).map(item => item.fileName) }
       : { photo: photo?.fileName || '' }), title, words, treatment, installation, parallax,
   }));
-  if (!cover && !soundtrack?.length && !title && entries.length === 1 && !works[0].photo && !entries[0].title &&
+  if (!captionStyle && !cover && !soundtrack?.length && !title && entries.length === 1 && !works[0].photo && !entries[0].title &&
       !entries[0].words && entries[0].treatment === 'depth-parallax') return template;
   return template + '\n## My draft in display order\n\n' +
     'I will supply the media files separately. Ask only for missing details.\n\n' +
     (soundtrack?.length ? 'Include the supplied songs as a room soundtrack in the listed order.\n\n' : '') +
-    JSON.stringify({ room: title, cover: cover?.fileName, exhibits: entries, soundtrack: soundtrack?.map(track => track.fileName) }, null, 2);
+    JSON.stringify({ room: title, cover: cover?.fileName, captionStyle: captionStyle ?? 'light', exhibits: entries, soundtrack: soundtrack?.map(track => track.fileName) }, null, 2);
 }
 
 export function openRoom(value: unknown) {
@@ -73,17 +73,18 @@ export function openRoom(value: unknown) {
       original: { placard: artifact.placard, params: artifact.params },
     };
   });
-  const { cover, soundtrack, ...settings } = original;
-  return { original: { ...settings, artifacts: [] }, works, soundtrack, cover };
+  const { cover, soundtrack, captionStyle, ...settings } = original;
+  return { original: { ...settings, artifacts: [] }, works, soundtrack, cover, captionStyle: captionStyle === 'light' ? undefined : captionStyle };
 }
 
-export function buildRoom(title: string, works: Draft[], previous?: ExhibitManifest, soundtrack?: RoomTrack[], cover?: ExhibitManifest['cover']): ExhibitManifest {
+export function buildRoom(title: string, works: Draft[], previous?: ExhibitManifest, soundtrack?: RoomTrack[], cover?: ExhibitManifest['cover'], captionStyle?: CaptionStyle): ExhibitManifest {
   const slug = title.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'room-' + (Array.from(title.trim(), c => c.codePointAt(0)!.toString(36)).join('-') || 'untitled');
   return {
     subtitle: '', curator: '', year: '', wingCode: '', statement: '',
     architecture: { accentColor: '#f3d5a5', fogDensity: 0.042, floorCode: '' },
     ...previous,
+    captionStyle: captionStyle === 'light' ? undefined : captionStyle,
     cover,
     soundtrack: soundtrack?.length ? soundtrack : undefined,
     schemaVersion: works.some(work => work.photo?.additionalPhotos?.length) ? '1.2'

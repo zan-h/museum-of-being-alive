@@ -16,6 +16,7 @@ export interface HallwayStageHandle {
   jumpToExit: () => void;
   walkFrom: (index: number | null) => void;
   getCanvas: () => HTMLCanvasElement | null;
+  labelPosition: (index: number) => { x: number; y: number } | null;
   projectFrame: (index: number, frame: HTMLCanvasElement | null, seconds?: number, reset?: boolean) => void;
 }
 
@@ -170,6 +171,7 @@ export const HallwayStage = forwardRef<HallwayStageHandle, HallwayStageProps>(fu
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const projectLabel = useRef<HallwayStageHandle['labelPosition']>(() => null);
 
   const frameRef = useRef<{index: number; frame: HTMLCanvasElement | null; revision: number; seconds: number; reset: boolean}>({
     index: -1, frame: null, revision: 0, seconds: 0, reset: false,
@@ -215,6 +217,7 @@ export const HallwayStage = forwardRef<HallwayStageHandle, HallwayStageProps>(fu
   });
 
   useImperativeHandle(ref, () => ({
+    labelPosition: index => projectLabel.current(index),
     projectFrame: (index, frame, seconds = 0, reset = false) => {
       const active = frameRef.current;
       if (frame || active.index === index) {
@@ -607,6 +610,18 @@ export const HallwayStage = forwardRef<HallwayStageHandle, HallwayStageProps>(fu
     const plinthBezelMats: THREE.LineBasicMaterial[] = [];
     const spotMats: THREE.MeshBasicMaterial[] = [];
     const nameplates: THREE.Mesh[] = [];
+    // Sample the physical nameplate at the instant a caption unfolds. The
+    // light then travels independently, even if the visitor keeps walking.
+    projectLabel.current = index => {
+      if (!nameplates[index]) return null;
+      const point = nameplates[index].getWorldPosition(new THREE.Vector3()).project(camera);
+      if (Math.abs(point.x) > 1 || Math.abs(point.y) > 1 || Math.abs(point.z) > 1) return null;
+      const bounds = container.getBoundingClientRect();
+      return {
+        x: bounds.left + (1 + point.x) * bounds.width / 2,
+        y: bounds.top + (1 - point.y) * bounds.height / 2,
+      };
+    };
 
     for (let i = 0; i < count; i++) {
       const art = exhibit.artifacts[i];
@@ -1169,6 +1184,7 @@ export const HallwayStage = forwardRef<HallwayStageHandle, HallwayStageProps>(fu
 
     return () => {
       cancelled = true;
+      projectLabel.current = () => null;
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       captionObserver.disconnect();

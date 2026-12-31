@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HallwayStage, type HallwayStageHandle } from '../components/HallwayStage';
 import { getProceduralPlatePreviewUrl } from '../exhibits/proceduralPlates';
-import { isClip, type ExhibitManifest } from '../exhibits/types';
+import { isClip, type CaptionStyle, type ExhibitManifest } from '../exhibits/types';
 import ViewAngle from './ViewAngle';
 import { createWalkInput, FreeWalkControls } from './FreeWalk';
 import MediaPlate from './MediaPlate';
 import Soundtrack from './Soundtrack';
+import Reflection from './Reflection';
 import { Arrow, numberLabel, usePaging } from './paging';
 import { roomCover, workCount } from './display';
 import './rooms.css';
@@ -29,7 +30,8 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   const workRail = useRef<HTMLDivElement>(null);
   const [input] = useState(createWalkInput);
   const [roaming, setRoaming] = useState(false);
-  const [caption, setCaption] = useState<number | null>(null);
+  const [caption, setCaption] = useState<'waiting' | 'open' | 'hidden'>('waiting');
+  const [example, setExample] = useState<CaptionStyle>();
   const [nearby, setNearby] = useState<number | null>(null);
   const [view, setView] = useState<'loading' | 'hallway' | 'still'>('loading');
   const [angle, setAngle] = useState(0);
@@ -40,7 +42,9 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   const count = room.artifacts.length;
   const { placard, source, mediumId } = room.artifacts[index];
   const canRead = roaming && nearby === index && !!placard.reflection.trim();
-  const reading = canRead && caption === index;
+  const reading = canRead && caption === 'open';
+  const style = example ?? room.captionStyle ?? 'light';
+  const toggleCaption = () => setCaption(current => current === 'open' ? 'hidden' : 'open');
   const clip = source.kind === 'dataUrl' ? source.clip : undefined;
   const mounted = isClip(mediumId) && Boolean(clip) && (!roaming || nearby !== null);
   const spatial = mounted && view !== 'still' && (overview || !flat);
@@ -86,6 +90,20 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
     setPosition(previous => ({ index, photo: (previous.photo + by + total) % total }));
   };
 
+  // A shareable preview does not change the choice saved in the editor.
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get('caption');
+    if (value === 'light' || value === 'note' || value === 'echo') setExample(value);
+  }, []);
+
+  // Ignore works glanced at while turning. A visitor's dismissal lasts
+  // until they leave the bay, including when they cycle its photographs.
+  useEffect(() => {
+    if (!canRead || caption !== 'waiting') return;
+    const id = window.setTimeout(() => setCaption('open'), 190);
+    return () => window.clearTimeout(id);
+  }, [canRead, caption, index]);
+
   function beginVisit() {
     setView('hallway');
     // Choose once, after hydration. Rotation and resizing keep a visitor's chosen mode.
@@ -110,7 +128,7 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   }
 
   function approach(work: number | null) {
-    setCaption(previous => previous === work ? previous : null);
+    if (nearby !== work) setCaption('waiting');
     setNearby(work);
     if (work !== null) setPosition(previous => previous.index === work ? previous : { index: work, photo: 0 });
   }
@@ -141,7 +159,7 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
 
   useEffect(() => {
     if (roaming || view !== 'hallway') return;
-    setCaption(null);
+    setCaption('waiting');
     if (overview) stage.current?.jumpToEntrance();
     else stage.current?.jumpToArtifact(index);
   }, [roaming, overview, index, view]);
@@ -170,11 +188,11 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
         if (event.target instanceof Element &&
             event.target.closest('button, a, input, select, textarea, [contenteditable], [role="slider"]')) return;
         event.preventDefault();
-        if (!event.repeat) setCaption(current => current === index ? null : index);
+        if (!event.repeat) toggleCaption();
         return;
       }
       if (event.key !== 'Escape') return;
-      if (reading) { setCaption(null); return; }
+      if (reading) { setCaption('hidden'); return; }
       if (roaming) { setRoaming(false); return; }
       if (onBack) onBack();
       else window.location.assign(roomsURL);
@@ -234,8 +252,8 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
       </div>}
       <div className="museum-plaque">
         {roaming ? <>
-          {reading && <div className="museum-caption museum-reading" aria-live="polite" id="work-caption">
-            <p>{placard.reflection}</p>
+          {reading && <div className="museum-reading" key={index} aria-live="polite" aria-atomic="true" id="work-caption">
+            <Reflection text={placard.reflection} style={style} index={index} stage={mounted ? undefined : stage} />
           </div>}
           <div className="museum-nearby" aria-live="polite">
             {nearby === null
@@ -248,7 +266,7 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
                 </button>
                 {canRead && <button type="button" className="museum-caption-prompt"
                   aria-expanded={reading} aria-controls={reading ? 'work-caption' : undefined}
-                  aria-keyshortcuts="Space" onClick={() => setCaption(reading ? null : index)}>
+                  aria-keyshortcuts="Space" onClick={toggleCaption}>
                   <kbd aria-hidden="true">Space</kbd>
                   {reading ? 'Hide caption' : 'Read caption'}
                 </button>}
@@ -275,7 +293,7 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
                 {photos}
                 {(total === 1 || placard.date) && <span>{numberLabel(index+1)} / {numberLabel(count)} {placard.date && <><i />{placard.date.split(' // ')[0].replaceAll('.', ' · ')}</>}</span>}
                 <h2>{placard.title}</h2>
-                <p>{placard.reflection}</p>
+                {placard.reflection.trim() && <Reflection text={placard.reflection} style={style} index={index} />}
               </>
             )}
           </div>

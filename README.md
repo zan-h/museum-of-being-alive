@@ -47,7 +47,13 @@ The six photo treatments are **2.5D Parallax**, **Lenticular**, **Tunnel Book**,
 
 In **Preview room**, **Auto walk** visits each photograph and clip in order. It starts from the current work, or from the beginning if you are at the last work or in **Room view**. Select **Stop walk** to linger. Moving the angle slider, navigating manually or using playback controls also stops the tour. With reduced motion, the camera goes directly to each viewpoint and clips start paused.
 
-Desktop visitors start in **Free walk**. Phones start in **Auto walk**. Switch modes at any time. In Free walk, move forward and back with ↑ and ↓, turn with ← and →, or use WASD and the on-screen controls. Face a nearby work and press Space or tap **Read caption**. Press Space again to hide it, or walk away. Select the title to inspect the work. **End walk** returns to guided browsing.
+Desktop visitors start in **Free walk**. Phones start in **Auto walk**. Switch modes at any time. In Free walk, move forward and back with ↑ and ↓, turn with ← and →, or use WASD and the on-screen controls. Face a nearby work for a moment and its caption appears. Walk away or turn to another piece to clear it. Space or the caption button lets you hide or reopen it. A hidden caption stays hidden while you explore the same photo series. Select the title to inspect the work. **End walk** returns to guided browsing.
+
+## Room captions
+
+Choose one treatment for the room in the editor. **Light spill** draws a glint from the plinth to the words as you approach and settles the phrases into focus. **Field note** unfolds the words on an ivory slip of paper. **Afterimage** brings two colour shadows together into a film subtitle. Blank captions leave the work on its own. Reduced motion displays the words without animation.
+
+To compare treatments, append `?caption=light`, `?caption=note` or `?caption=echo` to a visitor link. These previews never change the saved room.
 
 ## Photo series
 

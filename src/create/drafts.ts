@@ -2,7 +2,7 @@ import { storeName, openDatabase, saveDisplay, notifyDisplay } from '../exhibits
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { validateSoundtrack, type RoomTrack } from '../exhibits/audio';
 import { clipBytes, MAX_ROOM_CLIP_BYTES } from '../exhibits/clips';
-import { importedTreatment, parseGalleryEntry, validateCover, validateDisplay, validateMedia } from '../exhibits/parse';
+import { importedTreatment, parseGalleryEntry, validateCaptionStyle, validateCover, validateDisplay, validateMedia } from '../exhibits/parse';
 import { PRESET_EXHIBITS } from '../exhibits/presets';
 import { MAX_WORKS, isClip, type ExhibitManifest } from '../exhibits/types';
 import { buildRoom, effects, type Draft } from './room';
@@ -15,6 +15,7 @@ export interface RoomDraft {
   previous?: ExhibitManifest;
   soundtrack?: RoomTrack[];
   cover?: ExhibitManifest['cover'];
+  captionStyle?: ExhibitManifest['captionStyle'];
 }
 
 const format = 'museum-draft';
@@ -35,6 +36,7 @@ export function parseDraft(input: unknown): RoomDraft {
 
   validateSoundtrack(data.soundtrack);
   validateCover(data.cover);
+  validateCaptionStyle(data.captionStyle);
   let bytes = 0;
   const works = data.works.map((work: Draft, i) => {
     const treatment = importedTreatment(work?.treatment);
@@ -71,9 +73,10 @@ export function parseDraft(input: unknown): RoomDraft {
     const sample = PRESET_EXHIBITS[0].artifacts[0];
     const artifacts = works.map(({ original }, i) => ({ ...sample, ...original, id: String(i) }));
     const room = parseGalleryEntry({ ...data.previous, artifacts }, new Set());
-    previous = { ...room, artifacts: [], soundtrack: undefined, cover: undefined };
+    previous = { ...room, artifacts: [], soundtrack: undefined, cover: undefined, captionStyle: undefined };
   }
-  return { title: data.title, index: data.index, photoIndex, works, previous, soundtrack: data.soundtrack, cover: data.cover };
+  return { title: data.title, index: data.index, photoIndex, works, previous, soundtrack: data.soundtrack, cover: data.cover,
+    captionStyle: data.captionStyle === 'light' ? undefined : data.captionStyle };
 }
 
 export function downloadDraft(draft: RoomDraft) {
@@ -125,7 +128,7 @@ function read(db: IDBDatabase): Promise<{ revision: number; displayReady?: boole
 
 function display(draft: RoomDraft) {
   return draft.title.trim() && draft.works.every(work => work.photo)
-    ? buildRoom(draft.title, draft.works, draft.previous, draft.soundtrack, draft.cover) : undefined;
+    ? buildRoom(draft.title, draft.works, draft.previous, draft.soundtrack, draft.cover, draft.captionStyle) : undefined;
 }
 
 function write(db: IDBDatabase, revision: number, old: RoomDraft, next: RoomDraft): Promise<boolean> {
@@ -142,7 +145,8 @@ function write(db: IDBDatabase, revision: number, old: RoomDraft, next: RoomDraf
         return;
       }
       const complete = display(next);
-      const changed = old.works !== next.works || old.title !== next.title || old.soundtrack !== next.soundtrack || old.cover !== next.cover;
+      const changed = old.works !== next.works || old.title !== next.title || old.soundtrack !== next.soundtrack ||
+        old.cover !== next.cover || old.captionStyle !== next.captionStyle;
       if (complete && (changed || !check.result?.displayReady)) {
         saveDisplay(store, complete, revision+1, check.result?.displayReady ? display(old) : undefined);
         published = true;
@@ -195,7 +199,7 @@ export function useDraftStore(draft: RoomDraft, onRestore: (stored: RoomDraft) =
 
     function queue(next: RoomDraft) {
       if (next.works === latest.works && next.title === latest.title && next.soundtrack === latest.soundtrack && next.cover === latest.cover &&
-          next.index === latest.index && next.photoIndex === latest.photoIndex && next.previous === latest.previous) return;
+          next.captionStyle === latest.captionStyle && next.index === latest.index && next.photoIndex === latest.photoIndex && next.previous === latest.previous) return;
       latest = next;
       setStatus('saving');
       // Start immediately. While a transaction runs, keep only the latest edit in the queue.
