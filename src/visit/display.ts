@@ -1,5 +1,8 @@
 import type { ExhibitManifest } from '../exhibits/types';
 
+// Milliseconds. The camera uses the same pace as the photo timer.
+export const PHOTO_TIMING = { arrival: 4800, guidedArrival: 6600, next: 3800, manual: 7000 } as const;
+
 export function roomCover(room: ExhibitManifest) {
   return room.cover?.dataUrl ?? '';
 }

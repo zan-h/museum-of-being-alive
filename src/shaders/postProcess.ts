@@ -7,7 +7,8 @@ export interface PostPipeline {
     camera: THREE.Camera,
     elapsed: number,
     mist: number,
-    aberrationBoost: number
+    aberrationBoost: number,
+    opacity?: number
   ) => void;
   resize: (width: number, height: number, pixelRatio: number) => void;
   dispose: () => void;
@@ -116,7 +117,10 @@ export function createPostPipeline(
 
   // Pass 4: Final composite (Chromatic Aberration + Bloom + subtle 16mm Grain + Gallery Vignette)
   const compositeMat = new THREE.ShaderMaterial({
+    // A second pass can dissolve a different sculpture into the same view.
+    transparent: true, depthTest: false, depthWrite: false,
     uniforms: {
+      uOpacity: { value: 1 },
       tScene: { value: sceneRT.texture },
       tBloom: { value: bloomA.texture },
       uTime: { value: 0 },
@@ -126,6 +130,7 @@ export function createPostPipeline(
     },
     vertexShader: FULLSCREEN_VERT,
     fragmentShader: /* glsl */ `
+      uniform float uOpacity;
       uniform sampler2D tScene;
       uniform sampler2D tBloom;
       uniform float uTime;
@@ -165,7 +170,7 @@ export function createPostPipeline(
         // Gentle filmic shoulder compression to prevent harsh digital clipping
         col = col / (1.0 + col * 0.18);
 
-        gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), uOpacity);
       }
     `,
   });
@@ -177,7 +182,7 @@ export function createPostPipeline(
   let bloomTexelY = 1 / bh;
 
   return {
-    render: (scene, camera, elapsed, mist, aberrationBoost) => {
+    render: (scene, camera, elapsed, mist, aberrationBoost, opacity = 1) => {
       // 1. Render main 3D scene into MSAA render target
       renderer.setRenderTarget(sceneRT);
       renderer.clear(true, true, false);
@@ -211,8 +216,12 @@ export function createPostPipeline(
       compositeMat.uniforms.uNoiseStrength.value = 0.022 + mist * 0.018;
 
       quadMesh.material = compositeMat;
+      compositeMat.uniforms.uOpacity.value = opacity;
       renderer.setRenderTarget(null);
-      renderer.render(postScene, postCamera);
+      const clear = renderer.autoClear;
+      if (opacity < 1) renderer.autoClear = false;
+      try { renderer.render(postScene, postCamera); }
+      finally { renderer.autoClear = clear; }
     },
     resize: (newW, newH, newPR) => {
       const nRW = Math.max(2, Math.floor(newW * newPR));

@@ -195,6 +195,29 @@ body:has(.museum-visit) { overflow: hidden; background: black }
 .museum-photos button:hover { color: #e8c98f }
 .museum-photos span { display: block; white-space: nowrap; font-variant-numeric: tabular-nums }
 .museum-photos svg { width: 16px; height: 16px }
+.museum-photos .museum-photo-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  color: #f1ddb6;
+}
+.museum-photo-toggle svg { width: 13px; height: 13px }
+.museum-photo-toggle:hover span { color: inherit }
+@media (prefers-reduced-motion: no-preference) {
+  .museum-photo-toggle i {
+    position: absolute;
+    bottom: 9px;
+    left: 0;
+    height: 1px;
+    width: 100%;
+    background: #f1ce88;
+    transform-origin: left;
+    animation: museum-photo-time linear both;
+  }
+}
+@keyframes museum-photo-time { from { transform: scaleX(0) } to { transform: scaleX(1) } }
 @media (max-height: 540px) and (orientation: landscape) {
   .museum-photos { justify-content: flex-start; margin-left: -12px }
   .museum-caption:has(.museum-photos) { max-height: 36dvh }

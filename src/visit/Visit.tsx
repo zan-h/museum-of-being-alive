@@ -10,7 +10,7 @@ import MediaPlate from './MediaPlate';
 import Soundtrack from './Soundtrack';
 import Reflection from './Reflection';
 import { Arrow, numberLabel, usePaging } from './paging';
-import { roomCover, workCount } from './display';
+import { PHOTO_TIMING, roomCover, workCount } from './display';
 import './rooms.css';
 import './visit.css';
 
@@ -18,6 +18,11 @@ function photoCount(room: ExhibitManifest, index: number) {
   const { source } = room.artifacts[index];
   return 1 + (source.kind === 'dataUrl' ? source.additionalPhotos?.length ?? 0 : 0);
 }
+
+// A pause or a manually chosen photo belongs to this work. A new work
+// starts with a clean slate, including when steering in Free walk.
+type Position = { index: number; photo: number; autoplay?: boolean; manual?: boolean };
+const reducedMotion = '(prefers-reduced-motion: reduce)';
 
 export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0 }: {
   room: ExhibitManifest;
@@ -38,7 +43,9 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   const [walking, setWalking] = useState(false);
   const [flat, setFlat] = useState(false);
   const [overview, setOverview] = useState(false);
-  const [{ index, photo }, setPosition] = useState({ index: initialIndex, photo: initialPhoto });
+  const [hidden, setHidden] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [{ index, photo, autoplay, manual }, setPosition] = useState<Position>({ index: initialIndex, photo: initialPhoto });
   const count = room.artifacts.length;
   const { placard, source, mediumId } = room.artifacts[index];
   const canRead = roaming && nearby === index && !!placard.reflection.trim();
@@ -53,6 +60,14 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   const fallBack = useCallback(() => { setOverview(false); setFlat(true); setWalking(false); setRoaming(false); }, []);
   const manually = () => { setWalking(false); setAngle(0); setFlat(false); setRoaming(false); };
   const total = photoCount(room, index);
+  const atSeries = total > 1 && !overview && view !== 'loading' && (!roaming || nearby === index);
+  const cycling = atSeries && (walking || (autoplay ?? !reduced));
+  // Allow time to settle and read on arrival. An explicit step gives the
+  // visitor longer to study that image before the series continues.
+  const hold = walking && photo === 0
+    ? Math.max(PHOTO_TIMING.guidedArrival, ((clip?.duration ?? 0) + 1.5) * 1000)
+    : manual && !walking ? PHOTO_TIMING.manual
+    : photo === 0 ? PHOTO_TIMING.arrival : PHOTO_TIMING.next;
   const extra = source.kind === 'dataUrl' ? source.additionalPhotos?.[photo - 1] : undefined;
   const seriesPhoto = useMemo(() => !overview && !mounted && extra ? { index, photo: extra } : undefined,
     [overview, mounted, index, extra]);
@@ -61,22 +76,23 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   const roomsURL = '/?room=' + room.slug + '#museum';
 
   // Swipes follow every image in order. The work rail jumps whole exhibits.
-  const advance = useCallback((by: number) => {
+  const advance = useCallback((by: number, manual = false) => {
     setOverview(false);
     setPosition(position => {
       const next = position.photo + by;
       if (!overview && next >= 0 && next < photoCount(room, position.index)) {
-        return { index: position.index, photo: next };
+        return { ...position, photo: next, manual };
       }
       const target = (position.index + by + count) % count;
-      return { index: target, photo: by < 0 && !overview ? photoCount(room, target) - 1 : 0 };
+      const photo = by < 0 && !overview ? photoCount(room, target) - 1 : 0;
+      return target === position.index ? { ...position, photo, manual } : { index: target, photo };
     });
   }, [room, count, overview]);
   const browse = useCallback((by: number) => {
     setWalking(false);
     setAngle(0);
     setFlat(false);
-    advance(by);
+    advance(by, true);
   }, [advance]);
   const { root, handlers } = usePaging(browse, true, !roaming && (count > 1 || total > 1));
 
@@ -87,8 +103,12 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   };
   const selectPhoto = (by: number) => {
     if (!roaming) manually();
-    setPosition(previous => ({ index, photo: (previous.photo + by + total) % total }));
+    setPosition(previous => ({ ...previous, photo: (previous.photo + by + total) % total, manual: true }));
   };
+  const stopWalk = useCallback(() => {
+    setWalking(false);
+    if (total > 1) setPosition(previous => ({ ...previous, autoplay: false }));
+  }, [total]);
 
   // A shareable preview does not change the choice saved in the editor.
   useEffect(() => {
@@ -108,7 +128,7 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
     setView('hallway');
     // Choose once, after hydration. Rotation and resizing keep a visitor's chosen mode.
     const phone = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 540px) and (max-width: 1024px)');
-    if (phone.matches) setWalking(true);
+    if (phone.matches) setWalking(!window.matchMedia(reducedMotion).matches);
     else {
       stage.current?.walkFrom(initialIndex);
       setRoaming(true);
@@ -135,8 +155,9 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
 
   function toggleWalk() {
     setRoaming(false);
-    if (walking) { setWalking(false); return; }
+    if (walking) { stopWalk(); return; }
     if (overview || (index === count - 1 && photo === total - 1)) setPosition({ index: 0, photo: 0 });
+    else setPosition({ index, photo });
     setOverview(false);
     setAngle(0);
     setFlat(false);
@@ -144,18 +165,42 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   }
 
   useEffect(() => {
-    if (!walking) return;
-    const pause = () => { if (document.hidden) setWalking(false); };
-    document.addEventListener('visibilitychange', pause);
+    const preference = window.matchMedia(reducedMotion);
+    function motion() {
+      setReduced(preference.matches);
+      if (preference.matches) {
+        setWalking(false);
+        setPosition(current => current.autoplay ? { ...current, autoplay: undefined } : current);
+      }
+    }
+    motion();
+    preference.addEventListener('change', motion);
+    return () => preference.removeEventListener('change', motion);
+  }, []);
+
+  useEffect(() => {
+    function visibility() {
+      setHidden(document.hidden);
+      if (document.hidden && walking) stopWalk();
+    }
+    visibility();
+    document.addEventListener('visibilitychange', visibility);
+    return () => document.removeEventListener('visibilitychange', visibility);
+  }, [walking, stopWalk]);
+
+  // One clock owns both modes. The tour continues to the next work, while
+  // lingering at a plinth loops only that work's own photographs.
+  useEffect(() => {
+    if (hidden || (!walking && !cycling)) return;
     const timer = window.setTimeout(() => {
-      if (index === count-1 && photo === total-1) setWalking(false);
+      if (document.hidden) return;
+      if (!walking) setPosition(current => current.index === index && current.photo === photo
+        ? { ...current, photo: (photo + 1) % total, manual: false } : current);
+      else if (index === count-1 && photo === total-1) stopWalk();
       else advance(1);
-    }, Math.max(6600, ((clip?.duration ?? 0)+1.5)*1000));
-    return () => {
-      document.removeEventListener('visibilitychange', pause);
-      window.clearTimeout(timer);
-    };
-  }, [walking, index, photo, total, count, advance, clip]);
+    }, hold);
+    return () => window.clearTimeout(timer);
+  }, [hidden, walking, roaming, cycling, index, photo, total, count, advance, hold, stopWalk]);
 
   useEffect(() => {
     if (roaming || view !== 'hallway') return;
@@ -202,9 +247,20 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
   }, [roomsURL, onBack, roaming, canRead, index, reading]);
 
   const photos = total > 1 && (
-    <div className="museum-photos" role="group" aria-label="Photos in this exhibit">
+    <div className="museum-photos" role="group" aria-label="Photos in this exhibit" aria-live="off">
       <button aria-label="Previous photo" onClick={() => selectPhoto(-1)}><Arrow back /></button>
-      <span>Photo {numberLabel(photo + 1)} / {numberLabel(total)}</span>
+      <button type="button" className="museum-photo-toggle" aria-label={cycling ? 'Pause photos' : 'Play photos'}
+        title={cycling ? 'Pause photos' : 'Play photos'} aria-describedby="work-photo"
+        onClick={() => {
+          if (walking) stopWalk();
+          else setPosition({ index, photo, autoplay: !cycling });
+        }}>
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+          <path d={cycling ? 'M4 3h3v10H4zM9 3h3v10H9z' : 'M4 2l10 6-10 6z'} />
+        </svg>
+        <span id="work-photo">Photo {numberLabel(photo + 1)} / {numberLabel(total)}</span>
+        {cycling && !reduced && !hidden && <i key={photo + '-' + hold} aria-hidden="true" style={{ animationDuration: hold + 'ms' }} />}
+      </button>
       <button aria-label="Next photo" onClick={() => selectPhoto(1)}><Arrow /></button>
     </div>
   );
@@ -280,7 +336,7 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
           <FreeWalkControls input={input} />
         </> : <>
           {view === 'hallway' && !overview && <div className="museum-look">
-            {(!mounted || spatial) && <ViewAngle angle={angle} setAngle={value => { setWalking(false); setAngle(value); }} />}
+            {(!mounted || spatial) && <ViewAngle angle={angle} setAngle={value => { stopWalk(); setAngle(value); }} />}
             {mounted && <button className="museum-flat" onClick={() => { setWalking(false); setFlat(!flat); }}>
               {spatial ? 'Flat view' : '3D view'}
             </button>}

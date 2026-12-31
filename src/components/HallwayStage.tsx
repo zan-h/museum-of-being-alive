@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import * as THREE from 'three';
 import type { SpecimenMaps } from '../types';
+import { PHOTO_TIMING } from '../visit/display';
 import type { WalkInput } from '../visit/FreeWalk';
 import { allPhotoOptions, allClipOptions } from '../visit/treatments';
 import { isClip } from '../exhibits/types';
@@ -603,6 +604,16 @@ export const HallwayStage = forwardRef<HallwayStageHandle, HallwayStageProps>(fu
 
     type MountedRig = HallwayArtifactRig & { maps: SpecimenMaps; photo?: EmbeddedImage };
     const rigs: (MountedRig | null)[] = new Array(count).fill(null);
+    let dissolve: { index: number; previous: MountedRig; start: number } | undefined;
+    const release = (rig: MountedRig) => {
+      rig.group.removeFromParent();
+      rig.dispose();
+      rig.maps.dispose();
+    };
+    const finishDissolve = () => {
+      if (dissolve) release(dissolve.previous);
+      dissolve = undefined;
+    };
     const pendingRigs = new Set<number>();
     const loadRigs: (() => void)[] = [];
     let series = guided ? callbacksRef.current.seriesPhoto : undefined;
@@ -720,9 +731,14 @@ export const HallwayStage = forwardRef<HallwayStageHandle, HallwayStageProps>(fu
           throw error;
         }
         if (previous) {
-          bayRoot.remove(previous.group);
-          previous.dispose();
-          previous.maps.dispose();
+          // Only the work in front of the visitor needs two live sculptures.
+          const focused = callbacksRef.current.freeWalk ? lastReportedIdx : navRef.current.lockedArtifactIdx;
+          const fade = reducedMotion && !reducedMotion.matches && focused === i;
+          if (fade || dissolve?.index === i) finishDissolve();
+          if (fade) {
+            previous.group.visible = false;
+            dissolve = { index: i, previous, start: performance.now() };
+          } else release(previous);
         }
         rig.group.position.set(0, 1.72, 0);
         bayRoot.add(rig.group);
@@ -952,8 +968,11 @@ export const HallwayStage = forwardRef<HallwayStageHandle, HallwayStageProps>(fu
       if (index === null) return;
       const bay = bayPositions[index];
       const seconds = (now - arrived)/1000;
+      const source = exhibit.artifacts[index].source;
+      const extras = source.kind === 'dataUrl' ? source.additionalPhotos?.length ?? 0 : 0;
+      const sweepDuration = (PHOTO_TIMING.guidedArrival + extras * PHOTO_TIMING.next) / 1000 - .8;
       const sweep = still || angle ? 0 : walking
-        ? -bay.side * Math.sin(Math.min(1, seconds/5.8)*Math.PI - Math.PI/2)*.47
+        ? bay.side * Math.cos(Math.min(1, seconds / sweepDuration)*Math.PI)*.47
         : .092*Math.sin(seconds*.53);
       // Move the eye on an arc about the actual object, keeping the view aimed
       // at its centre. The sloping sides and occlusion follow the viewpoint.
@@ -983,7 +1002,7 @@ export const HallwayStage = forwardRef<HallwayStageHandle, HallwayStageProps>(fu
         if (series?.index !== nextSeries?.index || series?.photo !== nextSeries?.photo) {
           if (series) pendingRigs.add(series.index);
           if (nextSeries) pendingRigs.add(nextSeries.index);
-          arrived = now;
+          // The camera stays on the same arc throughout a photo series.
           series = nextSeries;
         }
         // Map generation is CPU-bound. Draw the selected piece first, then
@@ -1145,7 +1164,22 @@ export const HallwayStage = forwardRef<HallwayStageHandle, HallwayStageProps>(fu
       // Render through shared MSAA + Bloom + Chromatic Aberration + 16mm Grain pipeline
       const speedAberration = Math.min(0.65, moveSpeed * 0.14);
       try {
-        post.render(scene, camera, elapsed, 0.56, speedAberration);
+        // Render both from the moving camera so only the artwork fades.
+        // This reuses the post targets and works for custom shaders too.
+        if (dissolve && (still || activeIdx !== dissolve.index || now - dissolve.start >= 460)) finishDissolve();
+        let opacity = 1;
+        if (dissolve) {
+          const { previous, index, start } = dissolve;
+          const current = rigs[index]!;
+          opacity = THREE.MathUtils.smoothstep(now - start, 0, 460);
+          previous.update(elapsed, dt, 1);
+          previous.group.visible = true;
+          current.group.visible = false;
+          post.render(scene, camera, elapsed, 0.56, speedAberration);
+          previous.group.visible = false;
+          current.group.visible = true;
+        }
+        post.render(scene, camera, elapsed, 0.56, speedAberration, opacity);
       } catch (error) {
         if (!guided) throw error;
         unavailable();
@@ -1199,11 +1233,8 @@ export const HallwayStage = forwardRef<HallwayStageHandle, HallwayStageProps>(fu
 
       attached?.setTexture?.(null);
       liveTexture?.dispose();
-      for (const rig of rigs) {
-        rig?.group.removeFromParent();
-        rig?.dispose();
-        rig?.maps.dispose();
-      }
+      finishDissolve();
+      for (const rig of rigs) if (rig) release(rig);
       disposeObject3D(archGroup);
       disposeObject3D(plinthGroup);
       dustGeo.dispose();

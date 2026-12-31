@@ -47,7 +47,7 @@ The six photo treatments are **2.5D Parallax**, **Lenticular**, **Tunnel Book**,
 
 In **Preview room**, **Auto walk** visits each photograph and clip in order. It starts from the current work, or from the beginning if you are at the last work or in **Room view**. Select **Stop walk** to linger. Moving the angle slider, navigating manually or using playback controls also stops the tour. With reduced motion, the camera goes directly to each viewpoint and clips start paused.
 
-Desktop visitors start in **Free walk**. Phones start in **Auto walk**. Switch modes at any time. In Free walk, move forward and back with ↑ and ↓, turn with ← and →, or use WASD and the on-screen controls. Face a nearby work for a moment and its caption appears. Walk away or turn to another piece to clear it. Space or the caption button lets you hide or reopen it. A hidden caption stays hidden while you explore the same photo series. Select the title to inspect the work. **End walk** returns to guided browsing.
+Desktop visitors start in **Free walk**. Phones start in **Auto walk** unless reduced motion is enabled. Switch modes at any time. In Free walk, move forward and back with ↑ and ↓, turn with ← and →, or use WASD and the on-screen controls. Face a nearby work for a moment and its caption appears. Walk away or turn to another piece to clear it. Space or the caption button lets you hide or reopen it. A hidden caption stays hidden while you explore the same photo series. Select the title to inspect the work. **End walk** returns to guided browsing.
 
 ## Room captions
 
@@ -61,7 +61,11 @@ Choose **Add photos** to extend the current exhibit. Select a thumbnail to previ
 
 All photos in a series share the same title, caption and 3D treatment. For different captions or effects choose **Add exhibit**. A video always occupies its own exhibit. **Replace** asks before swapping a whole series for a video.
 
-Visitors can swipe or press the arrow keys to move through each photo and on to the next exhibit. Use the arrows beside the photo count to loop within the series. The bottom arrows skip between exhibits.
+In **Free walk**, face a nearby series to see its photos cycle. The first photo holds for 4.8 seconds and the others for 3.8 seconds each. Turn away to stop the cycle. In **Auto walk**, the first photo gets 6.6 seconds for the camera to arrive and the caption to appear. After the last photo the tour moves on.
+
+Tap the photo count to pause or play just that series. Use the arrows beside the count to choose a photo. Manual choices hold for seven seconds if the series is running. Stopping a tour keeps the current photo still. Reduced motion starts with manual controls.
+
+When inspecting a work, visitors can also swipe or press the arrow keys to move through each photo and on to the next exhibit. The bottom arrows skip between exhibits.
 
 Older room files and draft backups still open. Photos with a discontinued print effect use **2.5D Parallax**. Your saved file stays unchanged.
 
