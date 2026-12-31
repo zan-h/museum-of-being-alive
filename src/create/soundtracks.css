@@ -1,0 +1,39 @@
+.make-soundtrack {
+  margin-top: 24px;
+  padding: 10px 0 16px;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+}
+.make-soundtrack-heading, .make-soundtrack-heading > div, .make-soundtrack li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.make-soundtrack-heading { justify-content: space-between }
+.make-soundtrack p, .make-soundtrack-heading span, .make-soundtrack li span:first-child {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.make-soundtrack .make-song-add {
+  position: relative;
+  min-height: 44px;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.make-song-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+.make-song-add:focus-within { outline: 2px solid #f5cb90; outline-offset: 3px }
+.make-song-add:has(input:disabled) { opacity: .55 }
+.make-soundtrack ol { padding: 0; margin: 0 0 6px; list-style: none }
+.make-soundtrack li { gap: 0 }
+.make-soundtrack li span:first-child { font: 11px var(--font-mono); padding-right: 14px }
+.make-soundtrack li span:nth-child(2) { flex: 1; min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
+.make-soundtrack button { width: 42px; justify-content: center }
+.make-soundtrack button:disabled { cursor: default; opacity: .25 }
+.make-soundtrack button:last-child { color: #ecc5ae }
+.make-soundtrack [role=alert] { color: #ffcfaa; margin-top: 8px }
+@media (max-width: 450px) {
+  .make-soundtrack, .make-soundtrack .make-song-add { font-size: 13px }
+  .make-soundtrack p { font-size: 12px }
+  .make-soundtrack-heading span { display: none }
+}

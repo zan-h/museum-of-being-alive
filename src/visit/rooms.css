@@ -1,0 +1,261 @@
+/* Return to the selected room without scrolling through the other sections first. */
+html:has(#museum:target) { scroll-behavior: auto }
+
+.museum-rooms, .museum-visit {
+  --museum-serif: var(--font-site-serif, 'Cormorant Garamond'), Georgia, serif;
+  --museum-mono: var(--font-geist-mono, 'JetBrains Mono'), monospace;
+  color: #fcf9f3;
+  font-family: var(--font-site-sans, Arial), sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.museum-rooms {
+  --cover-width: min(64vw, 900px, 111svh);
+  --cover-height: calc(var(--cover-width) * .61);
+  --room-gap: clamp(16px, 2.8svh, 30px);
+  display: grid;
+  grid-template-columns: 100%;
+  gap: var(--room-gap);
+  overflow: clip;
+  padding-block: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.museum-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.museum-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100% - 64px, 1116px);
+  margin: auto;
+  text-transform: uppercase;
+  font: 400 11px/1.4 var(--museum-mono);
+  letter-spacing: .13em;
+}
+.museum-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 14px/1.4 var(--font-site-sans, Arial), sans-serif;
+  letter-spacing: .045em;
+}
+.museum-heading h2::before {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 100%;
+}
+.museum-rooms[data-single] .museum-heading { width: var(--cover-width) }
+.museum-of { opacity: .64 }
+.museum-stage {
+  position: relative;
+  isolation: isolate;
+  height: var(--cover-height);
+  perspective: 1550px;
+  touch-action: pan-y pinch-zoom;
+}
+.museum-cover {
+  position: absolute;
+  display: block;
+  inset: 0;
+  margin: auto;
+  width: var(--cover-width);
+  height: 100%;
+  background: #080808;
+  border-radius: 24px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 18px 52px -24px #000a;
+  transform: translateX(calc(var(--position) * 90% + clamp(-88%,var(--drag),88%)));
+  transition: transform .64s cubic-bezier(.2,.79,.23,1), opacity .45s, filter .45s;
+  cursor: pointer;
+  z-index: 2;
+}
+.museum-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid #ffffff38;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.museum-print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.35s cubic-bezier(.2,.68,.12,1);
+}
+.museum-stage[data-dragging] .museum-cover { transition: none; cursor: grabbing }
+.museum-cover[data-position="1"], .museum-cover[data-position="2"] {
+  transform: translateX(calc(var(--position) * 90% + clamp(-88%,var(--drag),88%)))
+             rotateY(calc(var(--position) * -16deg)) scale(.84);
+  z-index: 1;
+  filter: brightness(.65);
+  opacity: .69;
+}
+.museum-cover[data-position="2"] { opacity: 0; pointer-events: none; z-index: 0 }
+.museum-label > * { transition: opacity .32s }
+.museum-cover[aria-hidden="true"] .museum-label > * { opacity: 0 }
+.museum-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding: clamp(24px, 2.6vw, 42px);
+  background: linear-gradient(0deg, #050404f2, #070506a8 15%, transparent 38%);
+}
+.museum-label h3 {
+  font: 400 clamp(44px, 4.4vw, 70px)/.99 var(--museum-serif);
+  overflow-wrap: anywhere;
+  letter-spacing: -.035em;
+}
+.museum-label p {
+  margin: 10px 0 0;
+  font-size: clamp(13px, 1.02vw, 16px);
+  line-height: 1.4;
+  color: #fcf9f3e3;
+}
+
+.museum-label p span { opacity: .75; padding-inline: .3em }
+.museum-enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 19px;
+  min-height: 44px;
+  flex: none;
+  border-radius: 99px;
+  font-size: 11px;
+  letter-spacing: .105em;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: #faf8ef;
+  color: #0e0c0a;
+}
+.museum-navigation {
+  width: var(--cover-width);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.6vw, 36px);
+}
+.museum-index {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  text-align: center;
+}
+.museum-index button, .museum-arrow, .museum-visit button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.museum-index button {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  position: relative;
+  height: 44px;
+  padding: 12px 0 0;
+  font: 400 10px/1.3 var(--museum-mono);
+  letter-spacing: .11em;
+  color: #ffffffa8;
+  transition: color .3s;
+}
+.museum-index button::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  inset-inline: 0;
+  height: 2px;
+  background-color: currentColor;
+  transition: opacity .3s;
+  opacity: .45;
+}
+.museum-index button[aria-current] { color: #fff }
+.museum-index button[aria-current]::before { opacity: 1 }
+.museum-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 46px;
+  width: 46px;
+  color: inherit;
+  border-radius: 50%;
+  background: #0605047d;
+  border: 1px solid #fff5;
+  transition: background-color .3s, color .3s;
+}
+.museum-rooms :focus-visible, .museum-visit :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+@media (hover:hover) {
+  .museum-cover[data-position="0"]:hover .museum-print { transform: scale(1.038) }
+  .museum-cover[data-position="1"]:hover { filter: brightness(.84); opacity: .83 }
+  .museum-index button:hover { color: #fff }
+  .museum-arrow:hover:not(:disabled) { background: #fcf9f3; color: #111 }
+}
+@media (max-width: 1060px) {
+  .museum-rooms { --cover-width: min(77vw, 116svh); --cover-height: calc(var(--cover-width) * .7) }
+  .museum-label { background: linear-gradient(0deg,#050404f2,#070506a8 20%,transparent 45%) }
+  .museum-enter { font-size: 10px; gap: 8px; padding-inline: 14px }
+}
+@media (max-width: 735px) {
+  .museum-rooms {
+    --cover-width: min(85vw, 490px);
+    --cover-height: clamp(398px, 61svh, 570px);
+  }
+  .museum-heading { width: calc(100% - 40px); font-size: 10px; letter-spacing: .05em }
+  .museum-heading h2 { font-size: clamp(10px, 2.85vw, 13px); gap: 7px }
+  .museum-room-label { display: none }
+  .museum-cover { border-radius: 20px }
+  .museum-cover[data-position="1"], .museum-cover[data-position="2"] {
+    transform: translateX(calc(var(--position) * 94% + clamp(-88%,var(--drag),88%)))
+               rotateY(calc(var(--position) * -11deg)) scale(.86);
+  }
+  .museum-print { height: 83% }
+  .museum-label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 20px;
+    gap: 17px;
+    background: linear-gradient(0deg, #080808 18%, #080808eb 26%, #08080869 40%, transparent 56%);
+  }
+  .museum-label h3 { font-size: clamp(34px, 9.9vw, 49px) }
+  .museum-label p { margin-top: 6px; font-size: 13px; line-height: 1.4 }
+  .museum-enter { min-height: 42px; padding-inline: 18px; gap: 15px }
+  .museum-navigation { gap: 24px }
+  .museum-index button { padding: 0 }
+  .museum-index button span { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden }
+  .museum-index button::before { top: 21px }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .museum-rooms { --cover-width: min(72vw, 121svh); --cover-height: max(225px, 64svh); --room-gap: 10px }
+  .museum-print { height: 100% }
+  .museum-label { flex-direction: row; align-items: flex-end; justify-content: space-between; padding: 18px;
+    background: linear-gradient(0deg, #050404f2, transparent 54%) }
+  .museum-label h3 { font-size: 30px }
+  .museum-label p { display: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  .museum-rooms *, .museum-visit * { transition: none !important; animation: none !important }
+  .museum-cover[data-position="0"]:hover .museum-print { transform: none }
+}

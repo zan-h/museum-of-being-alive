@@ -1,0 +1,101 @@
+.museum-soundtrack {
+  position: absolute;
+  z-index: 6;
+  left: calc(3vw - 10px);
+  top: calc(max(env(safe-area-inset-top), 16px) + 44px);
+  color: #f8f0e3;
+  font-size: 13px;
+}
+.museum-soundtrack audio { display: none }
+.museum-soundtrack-strip, .museum-soundtrack-panel {
+  border: 1px solid #f9ebcf33;
+  background: rgb(16 14 12 / .76);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.museum-soundtrack-strip {
+  width: fit-content;
+  display: flex;
+  border-radius: 30px;
+  align-items: center;
+}
+.museum-soundtrack button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  min-height: 42px;
+  gap: 7px;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+.museum-soundtrack button:hover, .museum-soundtrack button[aria-expanded=true] { color: #f6cb8a }
+.museum-soundtrack :focus-visible { outline: 2px solid #f5cb90; outline-offset: 2px }
+.museum-soundtrack-strip button:first-child { padding: 0 13px; border-radius: 28px 0 0 28px }
+.museum-soundtrack-strip button:last-child { border-radius: 0 28px 28px 0; position: relative }
+.museum-soundtrack-strip button:last-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 17px;
+  width: 1px;
+  background: #fff3;
+}
+.museum-soundtrack-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  width: min(320px, calc(100vw - 32px));
+  max-height: calc(100dvh - max(env(safe-area-inset-top),16px) - 120px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 17px;
+  padding: 12px 18px 16px;
+  background: rgb(16 14 12 / .95);
+  box-shadow: 0 12px 33px #0005;
+}
+.museum-soundtrack-song, .museum-soundtrack-time { display: flex; align-items: center }
+.museum-soundtrack-song { margin-right: -10px; min-height: 44px }
+.museum-soundtrack-song > div { min-width: 0; flex: 1 }
+.museum-soundtrack-panel span, .museum-soundtrack-panel small {
+  font: 400 11px/1.5 var(--museum-mono);
+  color: #d6cfc4;
+}
+.museum-soundtrack-song strong {
+  display: block;
+  font: 400 21px/1.24 var(--museum-serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.museum-soundtrack-panel p { color: #ffcfaa; margin-top: 8px }
+.museum-soundtrack-time { gap: 10px; margin-top: 5px }
+.museum-soundtrack input[type=range] {
+  accent-color: #ebc692;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  height: 32px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.museum-soundtrack-mix {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  border-top: 1px solid #fff2;
+  margin-top: 9px;
+  padding-top: 13px;
+}
+.museum-soundtrack-mix input { grid-column: 1 / -1 }
+.museum-soundtrack-mix span, .museum-soundtrack-mix small:last-child { text-align: right }
+@media (max-width: 650px) {
+  .museum-soundtrack { left: 12px; font-size: 12px }
+  .museum-soundtrack-strip button:first-child { gap: 4px; padding-inline: 9px }
+}
+@media (max-height: 740px) {
+  .museum-soundtrack { top: calc(max(env(safe-area-inset-top), 5px) + 44px) }
+}

@@ -1,0 +1,246 @@
+.make {
+  --line: #f2e3ca33;
+  --quiet: #bab4aa;
+  --cream: #f9f4e9;
+  height: 100%;
+  overflow-y: auto;
+  color: var(--cream);
+  background: radial-gradient(ellipse at 25% 42%, #231e19 0%, #11100f 52%, #0b0b0b 100%);
+  font: 15px/1.45 Arial, sans-serif;
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+.make-page { max-width: 1090px; margin: auto; padding: 26px 42px 32px }
+.make :where(header, .make-order, .make-order > div, footer, footer > div, .make-treatment, button, a, label) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.make header, .make-order, .make label { justify-content: space-between }
+.make button, .make a, .make-pick { font-size: 14px; min-height: 44px; cursor: pointer; white-space: nowrap }
+.make svg { width: 17px; height: 17px; stroke-width: 1.6; flex: none }
+.make :focus-visible, .make-pick:focus-within, .make-open:focus-within { outline: 2px solid #f5cb90; outline-offset: 3px }
+.make button:disabled { opacity: .55; cursor: wait }
+.make header { color: #e5ddd0 }
+.make header button { border: 1px solid var(--line); padding: 0 18px; border-radius: 30px }
+.make-title { margin: 26px 0 18px }
+.make label[for], .make-note {
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font: 400 11px/1.5 var(--font-mono);
+  color: #ede0cd;
+}
+.make label span { color: var(--quiet); text-transform: none; letter-spacing: .02em }
+.make :is(input:not([type="file"]), select, textarea) { width: 100%; min-width: 0; border-radius: 0 }
+.make-title input { text-overflow: ellipsis; font: 400 clamp(42px, 6vw, 78px)/1.12 var(--font-serif); letter-spacing: -.045em }
+.make :is(input,textarea)::placeholder { color: #bbb4aa }
+.make-title input::placeholder { color: #e6dfd2 }
+.make-order {
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 25px;
+}
+.make-order > div { position: relative; overflow-x: auto; gap: 16px; scrollbar-width: none }
+.make-order > div button { flex: none; padding-inline: 5px; color: var(--quiet); min-width: 30px; justify-content: center }
+.make-order > div button:focus-visible { outline-offset: -2px }
+.make-order > div button[aria-current] { color: var(--cream); box-shadow: inset 0 -2px }
+.make-editor { display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 60px) }
+.make-art {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: clamp(350px, 44dvh, 510px);
+  border-radius: 15px;
+  background: black;
+}
+.make-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .69; z-index: -1 }
+.make-art > img.make-still { object-fit: contain; opacity: 1 }
+.make-pickers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: absolute;
+  bottom: 14px;
+}
+.make-pickers[data-empty] { bottom: auto }
+.make-pick {
+  position: relative;
+  border-radius: 30px;
+  padding: 0 20px;
+  background: #151311de;
+  border: 1px solid #fff4;
+}
+.make-pick[data-empty] { bottom: auto; background: var(--cream); color: #171411 }
+.make-open { position: relative; margin-left: auto; margin-right: 15px; min-height: 44px; font-size: 14px; cursor: pointer }
+.make-open input, .make-pick input { opacity: 0; position: absolute; inset: 0; width: 100%; cursor: pointer }
+.make-note { position: absolute; bottom: 17px; font-size: 10px }
+.make-still + .make-note { bottom: auto; top: 14px; background: #111c; padding: 4px }
+.make-fields { display: flex; flex-direction: column; gap: 24px; justify-content: center; min-width: 0 }
+.make-fields label { margin-bottom: 8px }
+.make-fields input, .make textarea {
+  display: block;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 17px;
+  line-height: 1.45;
+}
+.make-fields input { font: 400 30px/1.15 var(--font-serif); letter-spacing: -.02em }
+.make textarea { resize: vertical }
+.make-treatment { justify-content: space-between; border: 1px solid var(--line); border-radius: 9px }
+.make-treatment button { min-height: 48px; min-width: 46px; justify-content: center }
+.make-treatment select { min-width: 0; flex: 1; height: 46px; text-align: center; font-size: 16px; cursor: pointer; appearance: none }
+.make option { background: #191817 }
+.make-fields p, .make-status { font-size: 14px; color: var(--quiet); margin-top: 10px; overflow-wrap: anywhere }
+.make footer { margin-top: 28px; gap: 14px; flex-wrap: wrap }
+.make footer > div { margin-right: auto; color: var(--quiet) }
+.make-preview, .make-save { justify-content: center; padding: 0 22px; border-radius: 30px; border: 1px solid var(--line) }
+.make-save { color: #191612; background: var(--cream) }
+.make-status { text-align: right; margin-top: 14px; font-size: 13px }
+.make-status + textarea { height: 140px; margin-top: 14px }
+@media (hover: hover) {
+  .make :is(button,a,.make-pick):hover { opacity: .76 }
+  .make :is(.make-save, .make-preview, header button):hover { opacity: 1; background: #f6deb3; color: #1b150d }
+}
+@media (max-width: 740px) {
+  .make-page { padding: 14px 20px 30px }
+  .make-title { margin: 22px 0 12px }
+  .make-order { margin-bottom: 18px }
+  .make-order > div { gap: 8px }
+  .make-editor { grid-template-columns: minmax(0, 1fr) }
+  .make-art { min-height: clamp(228px, 36dvh, 370px) }
+  .make-fields { gap: 20px }
+  .make-fields > .make-choice { order: -1 }
+  .make-open { margin-right: 5px }
+  .make header button { padding: 0 12px }
+  .make header :is(a,button,label) { font-size: 13px; gap: 5px }
+  .make footer { gap: 9px; margin-top: 20px }
+  .make footer > div { order: 3; flex-basis: 100%; justify-content: center }
+  .make footer > div:empty { display: none }
+  .make-preview, .make-save { padding: 0 8px; flex: 1; font-size: 13px; gap: 6px }
+  .make-status { text-align: center }
+}
+
+@media (max-width: 395px) {
+  .make header :is(label,button) svg { display: none }
+  .make header button { padding: 0 9px }
+}
+
+.make-art[data-video] { background: #060606 }
+.make-art[data-video] .museum-plate { inset: 9px 12px 60px }
+.make-art[data-video] .make-pickers { bottom: 10px }
+.make-pick:not([data-empty]) { font-size: 13px; padding: 0 15px; min-height: 42px }
+.make-pickers:has(label + label) label:first-child { color: #131210; background: var(--cream) }
+.make-note { text-align: center; letter-spacing: .08em; white-space: nowrap; text-shadow: 0 1px 3px #000 }
+.make .museum-film-controls input { width: auto; border-radius: 8px }
+.make-draft {
+  margin-top: 15px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.make-draft [data-status="saved"]::before {
+  display: inline-block;
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: #acbd95;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: 2px;
+}
+.make-draft :is([data-status="error"],[data-status="conflict"]) { color: #ffcc89 }
+.make-draft button { font-size: 13px; color: var(--cream) }
+.make footer { margin-top: 18px }
+.make header .make-new { margin-left: auto; margin-right: 15px }
+.make header .make-open { margin-left: 0 }
+.make-status:empty { display: none }
+@media (max-width: 740px) {
+  .make header .make-new { margin-right: 5px }
+  .make-art[data-video] { min-height: clamp(280px, 40dvh, 380px) }
+  .make-draft { margin-top: 12px; font-size: 12px }
+  .make-draft button { font-size: 12px; gap: 5px }
+}
+@media (max-width: 490px) {
+  .make header :is(label, button) svg { display: none }
+  .make header .make-new, .make header .make-open { margin-right: 0 }
+  .make header { gap: 9px }
+}
+@media (max-width: 390px) {
+  .make header { gap: 6px }
+  .make header :is(button,label,a) { font-size: 12px }
+  .make header a svg { display: none }
+  .make header .make-new { margin-left: 0 }
+  .make header button:not(.make-new) { padding-inline: 5px }
+}
+
+.make-media { display: flex; flex-direction: column; min-width: 0 }
+.make-media .make-art { flex: 1 }
+.make-series {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  min-width: 0;
+}
+.make-thumbs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  min-width: 0;
+}
+.make-thumbs button {
+  flex-shrink: 0;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  opacity: .64;
+}
+.make-thumbs button[aria-current] { opacity: 1; border-color: var(--cream) }
+.make-thumbs button:focus-visible { outline-offset: -2px }
+.make-thumbs img { width: 44px; height: 44px; object-fit: cover; border-radius: 4px; display: block }
+.make-photo-actions { display: flex; align-items: center; color: #ede0cd }
+.make-photo-actions span { font: 11px var(--font-mono); padding-right: 7px; white-space: nowrap }
+.make-photo-actions button { justify-content: center; width: 40px; color: var(--cream) }
+.make-photo-actions button:disabled { cursor: default; opacity: .25 }
+.make-photo-actions button:last-child { color: #ecc5ae }
+.make-media-error { color: #ffcfaa; font-size: 14px; margin-top: 10px; overflow-wrap: anywhere }
+@media (max-width: 935px) and (min-width: 741px), (max-width: 410px) {
+  .make-series { display: grid; grid-template-columns: minmax(0,1fr); gap: 0 }
+  .make-photo-actions span { margin-right: auto }
+}
+@media (max-width: 740px) {
+  .make-media .make-art { flex: auto }
+}
+.make-angle { position:absolute; top:3px; right:14px; color:#f5e7cd; text-shadow:0 1px 2px #000; }
+.make-angle .museum-orbit input[type=range] { width:100px }
+.make-angle .museum-orbit button { font-size:12px }
+.make-angle .museum-orbit svg { width:21px; height:19px }
+
+.make-art[data-video]:has([data-spatial]) > div:first-child { height: calc(100% - 70px) }
+.make-art[data-video]:has([data-spatial]) { min-height: clamp(380px, 50dvh, 560px) }
+.make-art[data-video] .make-pickers .make-pick { font-size: 13px }
+
+.make .make-live { display: inline; margin-left: 10px; font-size: inherit; color: var(--cream); text-decoration: underline; text-underline-offset: 4px }
+@media(max-width: 640px) {
+  .make .make-live { display: block; min-height: 0; margin: 5px 0; padding-block: 5px }
+}
+
+.make-public { display: flex; flex-wrap: wrap; align-items: center; padding: 8px 0 14px; border-bottom: 1px solid var(--line); gap: 0 10px }
+.make-public label { font-size: 14px; min-height: 44px; cursor: pointer }
+.make .make-public input[type=checkbox] { width: 16px; height: 16px; accent-color: #eed0a6 }
+.make-public button { margin-left: auto }
+.make-public p { font-size: 13px; color: var(--quiet); width: 100% }

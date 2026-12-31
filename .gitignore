@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+tsconfig.tsbuildinfo
+.vite
+
+output/
+
+# Personal photos and downloaded rooms stay out of the starter repository.
+collection/*.exhibit.json
+public/photos/
+
+*.museum-draft.json

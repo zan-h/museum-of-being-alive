@@ -1,0 +1,290 @@
+body:has(.museum-visit) { overflow: hidden; background: black }
+.museum-visit {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  background: black;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.museum-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: center / cover;
+  background-color: #000a;
+  background-blend-mode: multiply;
+  text-transform: uppercase;
+  font: 400 12px/1.4 var(--museum-mono);
+  letter-spacing: .16em;
+}
+.museum-still {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  width: min(52dvh, 78vw);
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
+}
+.museum-visit-header {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: max(env(safe-area-inset-top), 16px) 3vw 44px;
+  background: linear-gradient(#000c,transparent);
+  pointer-events: none;
+}
+.museum-visit-header a, .museum-visit-header button, .museum-visit-header span {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  min-height: 44px;
+  color: #fafafaed;
+  font-size: 14px;
+  pointer-events: auto;
+}
+.museum-visit-header button, .museum-visit-header span {
+  justify-self: end;
+  color: #fafafad6;
+}
+.museum-visit-header h1, .museum-caption span {
+  font: 400 11px/1.4 var(--museum-mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.museum-visit-header a:hover, .museum-visit-header button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.museum-plaque {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding: 9dvh 20px max(3dvh,env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #000e 39%, #000);
+  pointer-events: none;
+}
+.museum-visit-header h1 {
+  max-width: min(40vw, calc(100vw - 580px));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.museum-caption {
+  max-height: 29dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  text-align: center; max-width: 620px; margin: auto; text-wrap: balance }
+.museum-caption span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: #ddd8cd;
+}
+.museum-caption i { width: 22px; height: 1px; background: #fff6 }
+.museum-caption h2 {
+  margin: 8px auto;
+  font: 400 clamp(28px, 4.4dvh, 48px)/1.08 var(--museum-serif);
+  overflow-wrap: anywhere;
+  letter-spacing: -.02em;
+}
+.museum-caption p {
+  color: #fffc;
+  font-size: clamp(14px, 1.75dvh, 17px);
+  line-height: 1.48;
+  min-height: 2.96em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.museum-plaque nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 3vw, 28px);
+  margin: clamp(10px, 2.3dvh, 28px) auto 0;
+}
+.museum-plaque nav button { pointer-events: auto }
+.museum-plaque nav > div {
+  display: flex;
+  min-width: 0;
+  pointer-events: auto;
+  overflow-x: auto;
+  touch-action: pan-x;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.museum-plaque nav > div button {
+  display: grid;
+  place-items: center;
+  width: clamp(28px, 8vw, 46px);
+  min-width: 28px;
+  height: 44px;
+  padding: 0 3px;
+}
+.museum-work-rail button:focus-visible { outline-offset: -2px }
+.museum-plaque nav > div button::after {
+  content: '';
+  width: 100%;
+  height: 2px;
+  background: #ffffff4a;
+  transition: background .3s;
+}
+.museum-plaque nav > div button:is(:hover,[aria-current])::after { background: #fff }
+@media (max-width: 650px) {
+  .museum-visit-header { padding-inline: 17px }
+  .museum-visit-header h1, .museum-caption span { font-size: 10px; letter-spacing: .1em }
+  .museum-visit-header a, .museum-visit-header button, .museum-visit-header span { font-size: 12px; gap: 5px }
+  .museum-plaque { padding-inline: 16px }
+  .museum-caption h2 { font-size: clamp(23px, 7.5vw, 36px) }
+  .museum-caption p { min-height: 4.44em; font-size: 14px }
+}
+@media (max-height: 740px) {
+  .museum-plaque { padding-bottom: max(1dvh,env(safe-area-inset-bottom)) }
+  .museum-plaque nav { margin-top: 6px }
+  .museum-caption p { font-size: 13px; line-height: 1.32; min-height: 0 }
+  .museum-visit-header { padding-top: max(env(safe-area-inset-top), 5px) }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .museum-plaque { display: flex; align-items: center; gap: 8px; padding: 24px 20px 9px }
+  .museum-caption { text-align: left; margin: 0 auto 0 0; text-wrap: pretty }
+  .museum-caption h2 { font-size: 22px; margin-block: 3px }
+  .museum-caption span { display: none }
+  .museum-caption p { font-size: 12px }
+  .museum-plaque nav { margin: 0 }
+  .museum-plaque nav > div { display: none }
+}
+
+/* A video projection uses the space between the real header and caption. */
+.museum-visit[data-mounted] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: 100%;
+  background: radial-gradient(ellipse at 50% 6%, #45403b, #211e1b 40%, #0c0b0b 77%);
+}
+.museum-visit[data-mounted] > div:first-child:not(.museum-wall, .museum-plaque) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.museum-visit[data-mounted] .museum-visit-header { position: relative; padding-bottom: 8px }
+.museum-visit[data-mounted] .museum-plaque { position: relative; padding-top: 14px; background: none }
+.museum-visit[data-mounted] .museum-caption p { min-height: 0 }
+.museum-wall { position: relative; min-height: 0; margin: 0 3vw }
+.museum-wall .museum-plate { animation: museum-hang .36s ease both }
+@keyframes museum-hang { from { opacity: .25; transform: translateY(5px) } }
+
+.museum-photos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-block: -5px;
+}
+.museum-photos button { display: grid; place-items: center; width: 44px; height: 44px; color: #fff }
+.museum-photos button:hover { color: #e8c98f }
+.museum-photos span { display: block; white-space: nowrap; font-variant-numeric: tabular-nums }
+.museum-photos svg { width: 16px; height: 16px }
+@media (max-height: 540px) and (orientation: landscape) {
+  .museum-photos { justify-content: flex-start; margin-left: -12px }
+  .museum-caption:has(.museum-photos) { max-height: 36dvh }
+}
+.museum-walk, .museum-look { display:flex; align-items:center; gap: 20px }
+.museum-walk { justify-self: end }
+.museum-walk button { white-space: nowrap }
+.museum-walk [aria-pressed=true] { color: #f7cc8d }
+.museum-look { justify-content: center; pointer-events: auto; width:fit-content; margin: 0 auto 4px }
+.museum-flat { font-size: 13px; padding: 8px 15px; border: 1px solid #ffffff45; border-radius: 24px; color: #f4ecdd }
+.museum-visit[data-spatial] { background: #000 }
+.museum-visit[data-spatial] > div:first-child:not(.museum-wall, .museum-plaque) {
+  visibility: visible;
+  pointer-events: auto;
+}
+.museum-visit[data-spatial] .museum-wall { pointer-events: none }
+.museum-visit[data-spatial] .museum-plaque {
+  background: linear-gradient(transparent, #000b 30%, #000);
+  padding-top: 0;
+}
+.museum-visit[data-spatial] .museum-visit-header { padding-bottom: 8px }
+.museum-visit[data-spatial] .museum-plate { animation: none }
+.museum-visit[data-spatial] .museum-film-controls { margin-bottom: 0 }
+@media(max-width:640px) {
+  .museum-walk { gap:14px }
+  .museum-look {gap:13px}
+}
+@media(max-height:540px) and (orientation:landscape) {
+  .museum-look { gap: 10px; flex-wrap: wrap; max-width: 32vw }
+  .museum-orbit input[type=range] {width: 72px}
+  .museum-orbit button { font-size:0 }
+  .museum-flat { white-space:nowrap; padding-inline: 9px }
+}
+
+.museum-visit .museum-look { padding-inline: 12px; border-radius: 20px; background: #09090966 }
+
+/* A separate set of movement keys leaves the works unobscured while roaming. */
+.museum-visit[data-roaming] .museum-plaque {
+  background: linear-gradient(transparent,#000b 62%,#000);
+  padding-block: 16px max(20px,env(safe-area-inset-bottom));
+}
+.museum-nearby, .museum-nearby > button, .museum-walk-keys {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+.museum-nearby { max-width:660px; margin:0 auto 12px }
+.museum-nearby button, .museum-walk-keys button { pointer-events:auto }
+.museum-nearby > button { min-width:0; min-height:44px; color:#f9f4eb; font-size:14px }
+.museum-nearby > button:hover { color:#ffdda2 }
+.museum-nearby > button svg { width:16px; flex-shrink:0 }
+.museum-nearby .museum-inspect span {
+  font:400 24px/1.15 var(--museum-serif);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.museum-nearby small, .museum-nearby .museum-photos span, .museum-walk-keys span {
+  color:#d9cdbb;
+  font:400 11px/1.4 var(--museum-mono);
+  letter-spacing:.08em;
+  white-space:nowrap;
+}
+.museum-walk-keys { gap:7px; width:fit-content; margin:auto }
+.museum-walk-keys button {
+  display:grid; place-items:center;
+  width:45px; height:44px;
+  background:#10100fc9;
+  border:1px solid #fffbec55;
+  border-radius:9px;
+  color:#fff9ef;
+  touch-action:none;
+}
+.museum-walk-keys span { margin:0 5px 0 15px; text-transform:uppercase }
+.museum-walk-keys span:first-child { margin-left:0 }
+.museum-walk-keys button:is([data-held],:active) { color:#180f05; background:#f5deb3 }
+@media(max-width:700px) {
+  .museum-visit-header h1 { position:absolute; width:1px; height:1px; clip-path:inset(100%) }
+  .museum-visit-header { grid-template-columns:1fr auto }
+  .museum-nearby .museum-inspect span { font-size:20px }
+  .museum-nearby:has(.museum-photos) { flex-direction:column; gap:0 }
+  .museum-nearby .museum-inspect { max-width:100% }
+  .museum-walk-keys { gap:6px }
+  .museum-walk-keys span { margin-inline:8px 3px; font-size:10px }
+}
+@media(max-width:370px) {
+  .museum-walk { gap:9px }
+  .museum-visit-header { padding-inline:12px }
+  .museum-visit[data-roaming] .museum-plaque { padding-inline:8px }
+}
+@media(max-height:540px) and (orientation:landscape) {
+  .museum-visit[data-roaming] .museum-plaque { padding:0 12px max(8px,env(safe-area-inset-bottom)) }
+  .museum-nearby { min-width:0; margin:0 auto 0 0; align-items:flex-start; flex-direction:column; gap:0 }
+  .museum-nearby > button { max-width:100% }
+  .museum-walk-keys { flex-shrink:0; margin:0 }
+}

@@ -1,0 +1,32 @@
+.make-reorder {
+  margin: auto;
+  padding: 0;
+  background: #191715;
+  width: min(520px, 94vw);
+  color: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: 0 25px 100px #0009;
+}
+.make-reorder::backdrop { background: #080706c9; backdrop-filter: blur(6px) }
+.make-reorder section { max-height: 87dvh; display: flex; flex-direction: column }
+.make-reorder section > div { padding: 18px 22px }
+.make-reorder h2 { font: 32px/1.3 var(--font-serif); letter-spacing: -.03em }
+.make-reorder p { font-size: 13px; color: var(--quiet); margin-top: 5px }
+.make-reorder ol { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border-block: 1px solid var(--line) }
+.make-reorder li { display: flex; align-items: center; padding: 4px 9px; gap: 1px }
+.make-reorder li + li { border-top: 1px solid #ffffff10 }
+.make-reorder li[aria-current] { background: #ffffff08 }
+.make-reorder li[data-target], .make-reorder li:has([aria-pressed=true]) { background: #513b23; box-shadow: inset 2px 0 #ffce87 }
+.make-reorder li button { flex: none; width: 40px; justify-content: center; outline-offset: -2px }
+.make-reorder li button:disabled { cursor: default; opacity: .2 }
+.make-reorder li button:first-child { min-width: 0; justify-content: flex-start; flex: 1; cursor: grab }
+.make-reorder :is(img,i) { width: 42px; height: 42px; object-fit: cover; border-radius: 4px; flex: none; background: #0005 }
+.make-reorder small { color: var(--quiet); font: 12px var(--font-mono) }
+.make-reorder span { overflow: hidden; text-overflow: ellipsis }
+.make-sort-actions { display: flex; justify-content: space-between }
+.make-sort-actions button:last-child { border-radius: 30px; padding-inline: 22px; background: var(--cream); color: #191715 }
+@media(max-width: 640px) {
+  .make-order { flex-wrap: wrap; column-gap: 8px; row-gap: 0 }
+  .make-order > div { flex-basis: 100% }
+}

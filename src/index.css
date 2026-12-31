@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #000000;
+    color: #f4f4f2;
+    font-family: var(--font-mono);
+    overflow: hidden;
+  }
+}
+
+/* Custom ultra-minimal gallery range sliders */
+input[type='range'].gallery-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].gallery-slider:focus {
+  outline: none;
+}
+
+input[type='range'].gallery-slider::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+input[type='range'].gallery-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 11px;
+  width: 5px;
+  background: #ffffff;
+  border: 1px solid #000000;
+  margin-top: -5px;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+input[type='range'].gallery-slider:hover::-webkit-slider-thumb {
+  transform: scaleY(1.25);
+  background: #e5e5e0;
+}
+
+input[type='range'].gallery-slider::-moz-range-track {
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+input[type='range'].gallery-slider::-moz-range-thumb {
+  height: 11px;
+  width: 5px;
+  border-radius: 0;
+  background: #ffffff;
+  border: 1px solid #000000;
+}
+
+/* Subtle custom scrollbars for drawers */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Standalone foyer. Hosts can supply their own backdrop. */
+.museum-foyer {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  height: 100%;
+  overflow-y: auto;
+  background: radial-gradient(ellipse at 50% 25%, #34302c, #171717 55%, #08080a);
+  padding-block: 28px;
+}
+.museum-foyer .museum-rooms { flex: none }
+.museum-error { width: min(90%, 44rem); margin: 0 auto; overflow-wrap: anywhere }
+.museum-foyer > nav { display: flex; justify-content: center; flex-wrap: wrap; margin: 14px auto 0 }
+.museum-foyer > nav a {
+  padding: 12px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  color: #fffb;
+}
+.museum-foyer > nav a:hover { color: white }
