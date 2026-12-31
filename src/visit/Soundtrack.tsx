@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react';
 import type { RoomTrack } from '../exhibits/audio';
 import { useGalleryAcoustics } from './galleryAcoustics';
 import './soundtrack.css';
@@ -39,6 +39,7 @@ function Player({ tracks, position }: Required<Pick<Props, 'tracks'>> & Pick<Pro
   const settings = useRef<HTMLButtonElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const source = useRef<string | undefined>(undefined);
+  const awaitingStart = useRef(true);
   const panelId = useId();
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -46,7 +47,7 @@ function Player({ tracks, position }: Required<Pick<Props, 'tracks'>> & Pick<Pro
   const [failed, setFailed] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [duration, setDuration] = useState(0);
-  const unlockAudio = useGalleryAcoustics(audio, .72, position);
+  const getContext = useGalleryAcoustics(audio, .72, position);
   const index = Math.min(cursor, tracks.length-1);
   const current = tracks[index];
   const title = current.fileName.replace(/\.[^.]+$/, '') || current.fileName;
@@ -80,6 +81,71 @@ function Player({ tracks, position }: Required<Pick<Props, 'tracks'>> & Pick<Pro
     }
   }, [current]);
 
+  function fail() {
+    setFailed(true);
+    setPlaying(false);
+    setOpen(true);
+  }
+
+  const play = useCallback((i: number) => {
+    const player = audio.current!;
+    const next = (i + tracks.length) % tracks.length;
+    const url = tracks[next].dataUrl;
+    awaitingStart.current = false;
+    const ctx = getContext();
+    if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => player.pause());
+    setFailed(false);
+    if (source.current !== url || failed || index !== next) {
+      source.current = url;
+      setElapsed(0);
+      setDuration(0);
+      setCursor(next);
+      player.src = url;
+    }
+    void player.play().catch(error => {
+      if (source.current !== url || error.name === 'AbortError') return;
+      if (error.name === 'NotAllowedError') {
+        awaitingStart.current = true;
+        setPlaying(false);
+      } else fail();
+    });
+  }, [getContext, tracks, index, failed]);
+
+  useEffect(() => {
+    let active = true;
+    const ready = () => active && awaitingStart.current && !document.hidden;
+    function start() {
+      if (ready()) play(index);
+    }
+    function enter() {
+      if (!ready()) return;
+      // A blocked AudioContext can stay suspended indefinitely. Keep the
+      // recording at the beginning until the room can actually be heard.
+      const ctx = getContext();
+      if (ctx && ctx.state !== 'running') void ctx.resume().then(start, () => {});
+      else start();
+    }
+    function interact(event: PointerEvent | KeyboardEvent) {
+      if (!ready() || !event.isTrusted) return;
+      if (event.target instanceof Element &&
+          (root.current?.contains(event.target) || event.target.closest('a'))) return;
+      if (event instanceof KeyboardEvent &&
+          (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.key === 'Escape')) return;
+      start();
+    }
+    // Give Strict Mode's first cleanup a chance to cancel graph creation.
+    queueMicrotask(enter);
+    document.addEventListener('visibilitychange', enter);
+    window.addEventListener('pointerup', interact, true);
+    window.addEventListener('keydown', interact, true);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', enter);
+      window.removeEventListener('pointerup', interact, true);
+      window.removeEventListener('keydown', interact, true);
+    };
+  }, [getContext, play, index]);
+
   useEffect(() => {
     if (!open) return;
     function outside(event: Event) {
@@ -101,30 +167,6 @@ function Player({ tracks, position }: Required<Pick<Props, 'tracks'>> & Pick<Pro
       document.removeEventListener('focusin', outside, true);
     };
   }, [open]);
-
-  function fail() {
-    setFailed(true);
-    setPlaying(false);
-    setOpen(true);
-  }
-
-  function play(i: number) {
-    const player = audio.current!;
-    const next = (i + tracks.length) % tracks.length;
-    const url = tracks[next].dataUrl;
-    unlockAudio();
-    setFailed(false);
-    if (source.current !== url || failed || index !== next) {
-      source.current = url;
-      setElapsed(0);
-      setDuration(0);
-      setCursor(next);
-      player.src = url;
-    }
-    void player.play().catch(error => {
-      if (error.name !== 'AbortError' && source.current === url) fail();
-    });
-  }
 
   function toggle() {
     if (audio.current?.paused) play(index);

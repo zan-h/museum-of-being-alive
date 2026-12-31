@@ -62,7 +62,7 @@ export default function Soundtracks({ tracks = [], onChange, disabled, onBusyCha
           disabled={busy} onClick={() => edit(index)}><Trash2 /></button>
       </li>)}
     </ol>}
-    <p>{tracks.length ? 'Visitors press play to listen. Room files include the original audio and metadata. Only share music you have permission to use.'
+    <p>{tracks.length ? 'Songs start in this order on entry or with the first tap or keypress. Room files include the original audio and metadata. Only share music you have permission to use.'
       : 'MP3, M4A, WAV or OGG · 20 MiB per song · 45 MiB total'}</p>
     {error && <p role="alert">{error}</p>}
   </section>;

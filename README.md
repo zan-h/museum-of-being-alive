@@ -39,7 +39,7 @@ The editor updates the active room in this browser after a successful save. Name
 
 Choose **Add songs** and select MP3, M4A, WAV or OGG files supported by your browser. The limits are 20 MiB per song and 45 MiB per room. Adjust the order with the arrows. Room and draft files include the audio, so share only songs you have permission to distribute.
 
-Press **Music** to start playback. Open the player controls to skip songs or seek within a track. The player keeps the high-ceilinged gallery effect at 72%. As the visitor moves, reflections shift with position and direction. Read the [acoustics notes](docs/ACOUSTICS.md) for research, design choices and tests.
+Music starts in playlist order on entry, or on the first tap, click or movement key if the browser blocks autoplay. Press **Music** to pause or resume. Open the player controls to skip songs or seek within a track. The player keeps the high-ceilinged gallery effect at 72%. As the visitor moves, reflections shift with position and direction. Read the [acoustics notes](docs/ACOUSTICS.md) for research, design choices and tests.
 
 ## Walk around an exhibit
 

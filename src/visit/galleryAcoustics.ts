@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 export interface Listener { x: number; z: number; yaw: number; count: number }
 
@@ -144,19 +144,15 @@ export function useGalleryAcoustics(audio: RefObject<HTMLAudioElement|null>, roo
     engine.current?.stop();
     engine.current = null;
   }, []);
-  return () => {
+  return useCallback(() => {
     const el = audio.current;
     if (!el || typeof AudioContext === 'undefined') return;
-    if (engine.current) {
-      void engine.current.ctx.resume();
-      return;
-    }
-    // One media source for the playlist, created only on an explicit Play.
+    if (engine.current) return engine.current.ctx;
+    // A single source and room graph serve the entire playlist.
     let ctx: AudioContext | undefined;
     let source: MediaElementAudioSourceNode | undefined;
     try {
       ctx = new AudioContext();
-      void ctx.resume();
       source = ctx.createMediaElementSource(el);
       const update = makeRoom(ctx, source);
       let previous: Listener | undefined;
@@ -184,5 +180,6 @@ export function useGalleryAcoustics(audio: RefObject<HTMLAudioElement|null>, roo
         engine.current = { ctx, stop: () => { void ctx?.close(); } };
       } else void ctx?.close();
     }
-  };
+    return engine.current?.ctx;
+  }, [audio, position]);
 }

@@ -236,20 +236,45 @@ body:has(.museum-visit) { overflow: hidden; background: black }
   background: linear-gradient(transparent,#000b 62%,#000);
   padding-block: 16px max(20px,env(safe-area-inset-bottom));
 }
-.museum-nearby, .museum-nearby > button, .museum-walk-keys {
+.museum-nearby {
+  max-width:660px;
+  margin:0 auto 8px;
+  text-align:center;
+}
+.museum-nearby > button, .museum-nearby-actions, .museum-nearby-actions > button, .museum-walk-keys {
   display:flex;
   align-items:center;
   justify-content:center;
   gap:10px;
 }
-.museum-nearby { max-width:660px; margin:0 auto 12px }
+.museum-nearby-actions { flex-wrap:wrap; gap:0 16px }
 .museum-nearby button, .museum-walk-keys button { pointer-events:auto }
-.museum-nearby > button { min-width:0; min-height:44px; color:#f9f4eb; font-size:14px }
-.museum-nearby > button:hover { color:#ffdda2 }
-.museum-nearby > button svg { width:16px; flex-shrink:0 }
-.museum-nearby .museum-inspect span {
-  font:400 24px/1.15 var(--museum-serif);
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+.museum-nearby > button { margin:auto; min-height:44px; color:#f9f4eb; font-size:14px }
+.museum-nearby > button:hover, .museum-nearby .museum-caption-prompt:hover { color:#ffdda2 }
+.museum-nearby > button svg { width:16px }
+.museum-nearby .museum-inspect {
+  flex-direction:column;
+  gap:5px;
+  max-width:100%;
+  padding-bottom:4px;
+}
+.museum-inspect span {
+  position:relative;
+  font:400 clamp(26px,4dvh,40px)/1.16 var(--museum-serif);
+  letter-spacing:-.015em;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  max-width:100%;
+  max-height:14dvh;
+  overflow-y:auto;
+  padding-inline:23px;
+}
+.museum-inspect span svg {
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  right:1px;
+  color:#dfcfb3;
 }
 .museum-nearby small, .museum-nearby .museum-photos span, .museum-walk-keys span {
   color:#d9cdbb;
@@ -273,9 +298,8 @@ body:has(.museum-visit) { overflow: hidden; background: black }
 @media(max-width:700px) {
   .museum-visit-header h1 { position:absolute; width:1px; height:1px; clip-path:inset(100%) }
   .museum-visit-header { grid-template-columns:1fr auto }
-  .museum-nearby .museum-inspect span { font-size:20px }
-  .museum-nearby:has(.museum-photos) { flex-direction:column; gap:0 }
-  .museum-nearby .museum-inspect { max-width:100% }
+  .museum-inspect span { font-size:clamp(22px,7vw,30px) }
+  .museum-nearby-actions { column-gap:8px }
   .museum-walk-keys { gap:6px }
   .museum-walk-keys span { margin-inline:8px 3px; font-size:10px }
 }
@@ -286,14 +310,16 @@ body:has(.museum-visit) { overflow: hidden; background: black }
 }
 @media(max-height:540px) and (orientation:landscape) {
   .museum-visit[data-roaming] .museum-plaque { padding:0 12px max(8px,env(safe-area-inset-bottom)) }
-  .museum-nearby { min-width:0; margin:0 auto 0 0; align-items:flex-start; flex-direction:column; gap:0 }
-  .museum-nearby > button { max-width:100% }
+  .museum-nearby { min-width:0; flex:1; margin:auto; max-height:54dvh; overflow:auto; pointer-events:auto }
+  .museum-inspect span { font-size:21px }
+  .museum-inspect small { display:none }
   .museum-walk-keys { flex-shrink:0; margin:0 }
 }
 
+.museum-reading[aria-hidden=true] { visibility:hidden }
 .museum-reading {
   width: min(100%, 620px);
-  margin: 0 auto 6px;
+  margin: 0 auto 2px;
   pointer-events: auto;
   user-select: text;
   -webkit-user-select: text;
@@ -304,6 +330,7 @@ body:has(.museum-visit) { overflow: hidden; background: black }
 }
 .museum-nearby .museum-caption-prompt {
   color: #f4dfbe;
+  min-height: 44px;
   font-size: 13px;
   gap: 7px;
   padding: 0 6px;
@@ -325,6 +352,5 @@ body:has(.museum-visit) { overflow: hidden; background: black }
   .museum-nearby .museum-caption-prompt { text-decoration: underline; text-underline-offset: 4px }
 }
 @media (max-height:540px) and (orientation:landscape) {
-  .museum-visit[data-roaming]:has(.museum-reading) .museum-plaque { flex-wrap: wrap; padding-top: 15px }
-  .museum-visit[data-roaming] .museum-reading { flex-basis: 100%; margin-bottom: 0; padding: 8px 14px }
+  .museum-visit[data-roaming]:has(.museum-reading) .museum-plaque { padding-top: 15px }
 }

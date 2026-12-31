@@ -252,25 +252,29 @@ export default function Visit({ room, onBack, initialIndex = 0, initialPhoto = 0
       </div>}
       <div className="museum-plaque">
         {roaming ? <>
-          {reading && <div className="museum-reading" key={index} aria-live="polite" aria-atomic="true" id="work-caption">
-            <Reflection text={placard.reflection} style={style} index={index} stage={mounted ? undefined : stage} />
-          </div>}
           <div className="museum-nearby" aria-live="polite">
             {nearby === null
               ? <button onClick={() => stage.current?.walkFrom(index)}>Reset view <Arrow /></button>
               : <>
                 <button className="museum-inspect" onClick={() => setRoaming(false)}>
                   <small>{numberLabel(index+1)} / {numberLabel(count)}</small>
-                  <span>{placard.title}</span>
-                  <Arrow />
+                  <span>{placard.title} <Arrow /></span>
                 </button>
-                {canRead && <button type="button" className="museum-caption-prompt"
-                  aria-expanded={reading} aria-controls={reading ? 'work-caption' : undefined}
-                  aria-keyshortcuts="Space" onClick={toggleCaption}>
-                  <kbd aria-hidden="true">Space</kbd>
-                  {reading ? 'Hide caption' : 'Read caption'}
-                </button>}
-                {photos}
+                {/* Reserve the text height during the brief dwell so the title stays put. */}
+                {canRead && caption !== 'hidden' && (
+                  <div className="museum-reading" key={index + caption} aria-hidden={!reading} id="work-caption">
+                    <Reflection text={placard.reflection} style={style} index={index} stage={mounted || !reading ? undefined : stage} />
+                  </div>
+                )}
+                {(photos || canRead) && <div className="museum-nearby-actions">
+                  {photos}
+                  {canRead && <button type="button" className="museum-caption-prompt"
+                    aria-expanded={reading} aria-controls={reading ? 'work-caption' : undefined}
+                    aria-keyshortcuts="Space" onClick={toggleCaption}>
+                    <kbd aria-hidden="true">Space</kbd>
+                    {reading ? 'Hide caption' : 'Read caption'}
+                  </button>}
+                </div>}
               </>}
           </div>
           <FreeWalkControls input={input} />

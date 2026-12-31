@@ -1,6 +1,6 @@
 # A soundtrack in a high gallery
 
-Select **Add songs** in the editor. In the room, press **Music** to start playback. The hall effect stays at 72% throughout the visit. Listen for a short return from the walls followed by the space above the work. Turn around in **Free walk** and pass a pair of virtual loudspeakers. The early returns move across the stereo field. The recording stays in focus.
+Select **Add songs** in the editor. Tracks play in order when a visitor enters the room. If the browser blocks autoplay, the first tap, click or movement key starts playback. Use **Music** to pause or resume. The hall effect stays at 72% throughout the visit. Listen for a short return from the walls followed by the space above the work. Turn around in **Free walk** and pass a pair of virtual loudspeakers. The early returns move across the stereo field. The recording stays in focus.
 
 ## Measurements and model
 
@@ -14,4 +14,4 @@ Two independent sequences of signed pulses become denser as the early reflection
 
 Run `npm run check:audio` to check stereo independence, delay bounds, symmetry on turning and the decay of the generated tails. A browser test with a stereo impulse through the full Web Audio graph at 48 kHz gave an approximate 3.1 s mid-band decay at the fixed 72% setting. This estimate extrapolates a 20 dB fall in the integrated late energy. In a separate test of the engine with reflections disabled, the output matched the input impulse sample for sample.
 
-This is a stereo simulation. Surface absorption, speaker positions, decay by frequency and mix are artistic choices. The engine uses a limited set of specular paths and a synthetic tail. It has no measurements of the listener's headphones or the actual physical room. If the browser lacks Web Audio the player uses ordinary playback. The original file stays unchanged and music starts only when a visitor presses play.
+This is a stereo simulation. Surface absorption, speaker positions, decay by frequency and mix are artistic choices. The engine uses a limited set of specular paths and a synthetic tail. It has no measurements of the listener's headphones or the actual physical room. If the browser lacks Web Audio the player uses ordinary playback. The original file stays unchanged. Pausing the music keeps it silent as you walk.
