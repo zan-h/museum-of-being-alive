@@ -76,15 +76,108 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  width: min(100cqw, 420px);
-  font: 11px/1.4 var(--font-mono, monospace);
+  width: min(100cqw, 312px);
+  color: #fff5df;
+  font: 10px/1.3 var(--museum-mono, monospace);
   text-align: center;
+  pointer-events: auto;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000;
+  --detail: 1;
+  --icons: 1;
+  --rail: 1;
 }
-.museum-film-controls input { accent-color: #efe4cc; cursor: pointer; min-width: 0; flex: 1; height: 36px }
-.museum-film-controls span:not([role]) { white-space: nowrap }
-.museum-film-controls button { display: grid; place-items: center; cursor: pointer; width: 44px; height: 44px; flex: none }
-.museum-film-controls svg { width: 18px; height: 18px }
+.museum-plate[data-playing] .museum-film-controls:not(:has(:focus-visible), :active) {
+  --detail: 0;
+  --icons: .58;
+  --rail: .74;
+}
+@media (hover: hover) {
+  .museum-plate[data-playing] .museum-film-controls:hover {
+    --detail: 1;
+    --icons: 1;
+    --rail: 1;
+  }
+}
+.museum-film-controls button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.museum-film-controls svg {
+  width: 15px;
+  height: 15px;
+  opacity: var(--icons);
+  filter: drop-shadow(0 1px 2px #000);
+}
+/* The native slider keeps its full touch and keyboard target. Only its
+   hairline and light point are painted, with no change in size on hover. */
+.museum-film-seek {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+}
+.museum-film-seek input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.museum-film-seek:has(:focus-visible) {
+  outline: 1px solid #ffdfa9;
+  outline-offset: -5px;
+}
+.museum-film-seek::before, .museum-film-seek i {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  top: 50%;
+  height: 1px;
+  opacity: var(--rail);
+  box-shadow: 0 1px 3px #000b;
+}
+.museum-film-seek::before {
+  content: '';
+  width: 100%;
+  background: #ffefcd61;
+}
+.museum-film-seek i { width: 0; background: #f9dca7 }
+.museum-film-seek i::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 5px;
+  height: 5px;
+  transform: translate(50%, -50%) rotate(45deg);
+  background: #fff6dc;
+  box-shadow: 0 0 6px #ffc977, 0 0 10px #ffa94b80;
+}
+.museum-film-seek span {
+  position: absolute;
+  inset: 2px 0 auto;
+  pointer-events: none;
+  white-space: nowrap;
+  letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
+  opacity: var(--detail);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .museum-film-seek span, .museum-film-controls svg, .museum-film-seek i, .museum-film-seek::before {
+    transition: opacity .22s;
+  }
+}
+@media (forced-colors: active) {
+  .museum-film-seek input { opacity: 1 }
+  .museum-film-seek::before, .museum-film-seek i, .museum-film-seek span { display: none }
+}
 @keyframes museum-grain {
   0% { transform: translate(-4%, 7%) }
   50% { transform: translate(12%, 3%) }
@@ -112,13 +205,6 @@
   inset: 0;
   clip-path: inset(100%);
   box-shadow: none;
-}
-.museum-plate[data-spatial] .museum-film-controls {
-  pointer-events: auto;
-  text-shadow: 0 1px 4px #000;
-  background: #090909a8;
-  padding-inline: 6px;
-  border-radius: 22px;
 }
 .museum-orbit, .museum-orbit button { display: inline-flex; gap: 9px; align-items: center }
 .museum-orbit { height: 40px; color: #e4dccd; pointer-events: auto; font: 13px/1.3 Arial,sans-serif }

@@ -21,6 +21,7 @@ function clock(value: number) {
 export default function MediaPlate({ image, clip, treatment, title, onFrame, onFlatFallback }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const projection = useRef<HTMLCanvasElement>(null);
+  const playhead = useRef<HTMLElement>(null);
   const study = FILM_STUDIES.find(id => treatment === id);
   const projected = study ?? (onFrame && isClip(treatment) ? treatment : undefined);
   const [unavailable, setUnavailable] = useState(false);
@@ -75,6 +76,21 @@ export default function MediaPlate({ image, clip, treatment, title, onFrame, onF
     return () => { stop(); onFrame?.(null); };
   }, [clip, projected, failed, onFrame, onFlatFallback]);
 
+  // timeupdate fires only a few times a second. Keep the glint moving
+  // with the clip without re-rendering the controls for every frame.
+  useEffect(() => {
+    const el = video.current;
+    const bar = playhead.current;
+    if (!el || !bar || !playing || failed) return;
+    let frame: number;
+    const tick = () => {
+      bar.style.width = Math.min(100, el.currentTime / clip.duration * 100) + '%';
+      frame = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(frame);
+  }, [clip, playing, failed]);
+
   function togglePlayback() {
     const el = video.current;
     if (!el) return;
@@ -111,17 +127,21 @@ export default function MediaPlate({ image, clip, treatment, title, onFrame, onF
           <>
             <button type="button" onClick={togglePlayback} aria-label={playing ? 'Pause clip' : 'Play clip'}>
               <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path d={playing ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 2v16l13-8z'} />
+                <path d={playing ? 'M5 3h2.5v14H5zM12.5 3H15v14h-2.5z' : 'M5 2v16l13-8z'} />
               </svg>
             </button>
-            <input aria-label="Clip position" type="range" min="0" max={clip.duration} step="0.01" value={time}
-              aria-valuetext={clock(time) + ' of ' + clock(Math.ceil(clip.duration))}
-              onChange={event => {
-                const next = event.currentTarget.valueAsNumber;
-                if (video.current) video.current.currentTime = next;
-                setTime(next);
-              }} />
-            <span>{clock(time)} / {clock(Math.ceil(clip.duration))}</span>
+            <div className="museum-film-seek">
+              <input aria-label="Clip position" type="range" min="0" max={clip.duration} step="0.01" value={time}
+                aria-valuetext={clock(time) + ' of ' + clock(Math.ceil(clip.duration))}
+                onChange={event => {
+                  const next = event.currentTarget.valueAsNumber;
+                  if (video.current) video.current.currentTime = next;
+                  setTime(next);
+                }} />
+              <i ref={playhead} aria-hidden="true"
+                style={playing ? undefined : { width: Math.min(100, time / clip.duration * 100) + '%' }} />
+              <span aria-hidden="true">{clock(time)} / {clock(Math.ceil(clip.duration))}</span>
+            </div>
             <button type="button" aria-label={muted ? 'Unmute clip' : 'Mute clip'} onClick={() => {
               if (video.current) video.current.muted = !muted;
               setMuted(!muted);
